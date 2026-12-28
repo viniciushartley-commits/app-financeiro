@@ -22,6 +22,18 @@ teste('login recusa senha errada e entra com a certa', async () => {
   await conferirTela(g.a, '02-inicio-vazio-360');
 });
 
+teste('esqueci a senha pede o link de troca', async () => {
+  const x = await aparelho('X');
+  await x.getByRole('button', { name: 'Esqueci a senha' }).click();
+  await x.getByText('Digite seu e-mail acima').waitFor();
+  await x.getByLabel('E-mail').fill(INTRUSO);
+  await x.getByRole('button', { name: 'Esqueci a senha' }).click();
+  await x.getByText('Se este e-mail tiver acesso').waitFor();
+  const { oobCodes } = await (await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-financeiro/oobCodes', { headers: { authorization: 'Bearer owner' } })).json();
+  assert.ok(oobCodes.some((c) => c.email === INTRUSO && c.requestType === 'PASSWORD_RESET'));
+  await x.context().close();
+});
+
 teste('continua conectado ao recarregar', async () => {
   await g.a.reload();
   await g.a.getByText('Comece por uma conta').waitFor();

@@ -11,6 +11,8 @@ import { dataCompleta, dataValida, mesCurto, somarDias, somarMeses } from '../do
 import { dividir, formatar } from '../dominio/dinheiro.js';
 import { faturaDaCompra, montarParcelas } from '../dominio/faturas.js';
 import { contaNoEspaco, espacosDasContas } from '../dominio/lancamentos.js';
+import { camposPartes, partesNasParcelas } from '../dominio/partes.js';
+import { escolhaPartes } from './form-partes.js';
 
 const intervalo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -96,7 +98,8 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
   };
 
   abrirFolha(antigo ? 'Editar lançamento' : 'Novo lançamento', (fechar) => {
-    const valor = campoDinheiro({ valor: antigo?.valor || 0, grande: true, aoMudar: () => pintarResumo() });
+    const valor = campoDinheiro({ valor: antigo?.valor || 0, grande: true, aoMudar: () => { pintarResumo(); partes.recalcular(); } });
+    const partes = escolhaPartes(antigo?.partes, () => valor.centavos);
     valor.autofocus = !antigo;
     const data = escolhaData(antigo?.data || estado.hoje);
     const obs = h('input', { maxlength: '120', value: antigo?.obs || '', placeholder: 'Opcional', autocomplete: 'off' });
@@ -148,6 +151,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
     }
 
     function pintarExtras() {
+      partes.hidden = s.tipo !== 'despesa' || s.estorno;
       const c = s.tipo === 'despesa' && !ehParcela && cartao();
       if (!c) { trocar(extras); return; }
       const automatica = faturaDaCompra(c, data.valor || estado.hoje);
@@ -193,6 +197,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
       const v = valor.centavos;
       if (!v) { valor.focus(); throw new Aviso('Digite o valor.'); }
       const quando = ehParcela ? antigo.data : data.conferir();
+      const deOutros = partes.hidden ? [] : partes.conferir();
       const l = {
         tipo: s.tipo, valor: v, data: quando, espaco: s.espaco, obs: obs.value.trim(),
         categoriaId: null, contaId: null, contaDestinoId: null, espacoDestino: null, cartaoId: null, faturaMes: null,
@@ -209,8 +214,9 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
         if (ehParcela) {
           if (todas.entrada.checked) {
             if (v !== antigo.valor) throw new Aviso('Para mudar todas as parcelas, mantenha o valor e altere só a categoria e a observação.');
+            if (JSON.stringify(deOutros) !== JSON.stringify(antigo.partes || [])) throw new Aviso('A parte de outra pessoa muda uma parcela por vez. Desligue "todas as parcelas".');
             await editarTodasParcelas(antigo, { categoriaId: l.categoriaId, obs: l.obs });
-          } else await editarLancamento(antigo, { valor: v, categoriaId: l.categoriaId, obs: l.obs });
+          } else await editarLancamento(antigo, { valor: v, categoriaId: l.categoriaId, obs: l.obs, ...camposPartes(deOutros) });
           return;
         }
         if (!conta.valor) throw new Aviso('Crie uma conta antes de lançar.');
@@ -221,13 +227,17 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
           if (s.estorno) l.tipo = 'estorno';
         } else l.contaId = conta.valor.slice(2);
       }
-      if (antigo) { await editarLancamento(antigo, l); return; }
+      if (antigo) { await editarLancamento(antigo, { ...l, ...camposPartes(deOutros) }); return; }
+      const comPartes = (p) => (p?.length ? camposPartes(p) : {});
       if (l.cartaoId && s.parcelas > 1) {
         const grupoId = novoId();
+        const valores = s.modo === 'parcela' ? Array(s.parcelas).fill(v) : dividir(v, s.parcelas);
+        // No valor da parcela, a parte digitada também é por parcela.
+        const divididas = !deOutros.length ? [] : s.modo === 'parcela' ? valores.map(() => deOutros) : partesNasParcelas(deOutros, valores);
         criarLancamentos(montarParcelas({
           valor: v, modo: s.modo, parcelas: s.parcelas, atual: s.atual, data: quando, faturaInicial: l.faturaMes,
-        }).map((p) => ({ ...l, ...p, id: idParcela(grupoId, p.parcela), grupoId, parcelaInicial: s.atual })));
-      } else criarLancamentos([l]);
+        }).map((p) => ({ ...l, ...p, id: idParcela(grupoId, p.parcela), grupoId, parcelaInicial: s.atual, ...comPartes(divididas[p.parcela - 1]) })));
+      } else criarLancamentos([{ ...l, ...comPartes(deOutros) }]);
       if (s.tipo !== 'transferencia') gravarLocal(`origem.${s.espaco}.${s.tipo}`, conta.valor);
       gravarLocal('ultimoEspaco', s.espaco);
     }
@@ -248,6 +258,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
     meio,
     !ehParcela && data,
     extras,
+    partes,
     campo('Observação', obs),
     ehParcela && todas,
     h('div', { class: 'fixo-embaixo' }, botao));

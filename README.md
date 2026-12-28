@@ -19,6 +19,7 @@ Endereço: https://viniciushartley-commits.github.io/app-financeiro/
 | Lançamentos | Lista por mês, busca e filtros. Toque em um item para ver quem criou, editar ou excluir. |
 | Cartões | Limite e faturas. Toque na fatura para ver as compras e pagar. |
 | Todos os cartões | Toque em "Total das faturas" (aba Cartões) ou na soma das "Faturas atuais" (Início). Mostra o total por mês de vencimento e os próximos 12 meses. |
+| Débitos de outras pessoas | Em Cartões e no Início. Quem deve, o que já está na fatura, o que cai nas próximas e o botão Recebi. |
 | Fixos | Contas do mês, pagar, mudar valor, dispensar, encerrar e simular cortes. |
 | Ajustes (ícone no topo) | Contas, categorias, backup, CSV, recalcular saldos, versão e sair. |
 
@@ -53,6 +54,13 @@ Nos campos de valor, digite só os números: `2590` vira R$ 25,90.
 - Fixo no cartão entra na fatura quando a data chega e um dos aparelhos abre o app com internet. Antes disso, aparece como previsto. Se os dois abrirem juntos, entra uma vez só.
 - Excluir o pagamento de um fixo devolve o fixo para pendente. No cartão, o mês fica dispensado, senão ele entraria de novo.
 - O simulador soma receitas e gastos fixos. Os outros gastos do mês podem ser digitados na tela. Nada é gravado.
+
+**Parte de outras pessoas**
+- Ligue "Tem parte de outra pessoa" na despesa ou no fixo. Dá para dividir por igual (contando você) ou digitar o valor de cada um.
+- A fatura e o saldo usam o valor cheio. Despesas, gráficos e fixos contam só a sua parte.
+- "Recebi" põe o dinheiro na conta sem virar receita e abate primeiro o mais antigo. É um ajuste de saldo com o campo `recebidoDe`.
+- Se o valor do fixo mudar, as partes mudam na mesma proporção. Mudar as partes de um fixo vale para os próximos lançamentos, não para os que já entraram na fatura.
+- O que os outros devem não entra na "Sobra prevista".
 
 **Previsão do mês:** saldo de hoje, mais fixos a receber, menos fixos a pagar, menos faturas que vencem até o fim do mês. Inclui atrasados.
 

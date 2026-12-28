@@ -13,6 +13,7 @@ import { abrirFixo } from './fixos.js';
 import { abrirLancamento } from './form-lancamento.js';
 import { itensCategoria } from './graficos.js';
 import { linhaLancamento } from './lancamentos.js';
+import { blocoPessoas, dividasAtuais } from './pessoas.js';
 
 const maiuscula = (t) => t.replace(/^./, (x) => x.toUpperCase());
 
@@ -59,6 +60,7 @@ export default {
       const total = saldoTotal(contas);
       const vencendo = aVencer({ fixos, cartoes, faturas, hoje, espaco });
       const p = previsao({ contas, fixos, cartoes, faturas, hoje, espaco });
+      const devem = dividasAtuais().reduce((s, x) => s + x.agora, 0);
       const categorias = itensCategoria(doMes, mes, 6);
       const ultimos = [...doMes].sort((a, b) => (b.criadoEm?.toMillis?.() ?? 0) - (a.criadoEm?.toMillis?.() ?? 0)).slice(0, 4);
       const linha = (rotulo, v, classe) => h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, rotulo), dinheiro(v, classe));
@@ -71,6 +73,7 @@ export default {
         (vencendo.length > 0 || fixos.length > 0) && cartaoTela('A vencer em 7 dias', ligacao('Ver fixos', '#/fixos'), vencendo.length
           ? h('div', { class: 'itens' }, vencendo.map(linhaVencimento)) : h('p', { class: 'texto-suave' }, 'Nada vence nos próximos dias e nada está atrasado.')),
         cartoes.length > 0 && blocoFaturas(cartoes),
+        blocoPessoas(),
         cartaoTela(maiuscula(nomeMes(mes)), ligacao('Gráficos', '#/graficos'),
           h('div', { class: 'dupla' },
             h('div', {}, h('small', {}, 'Receitas'), dinheiro(t.receita, 'entra')),
@@ -79,6 +82,7 @@ export default {
             h('summary', {}, h('span', {}, 'Sobra prevista no fim do mês'), dinheiro(p.sobra, p.sobra < 0 ? 'negativo' : '')),
             h('div', { class: 'pilha' }, linha('Saldo de hoje', p.saldo),
               p.compartilhado !== 0 && h('small', {}, `${formatar(p.compartilhado)} desse saldo é de conta compartilhada. O que falta pagar e receber da ${espaco === 'casa' ? 'Loja' : 'Casa'} não entra aqui; para a conta completa, veja Tudo.`), linha('Fixos a receber', p.aReceber, 'entra'), linha('Fixos a pagar', -p.fixosAPagar), linha('Faturas que vencem no mês', -p.faturas),
+              devem > 0 && h('small', {}, `As faturas entram com o valor cheio. Os ${formatar(devem)} que outras pessoas devem não estão somados aqui.`),
               h('small', {}, 'Inclui o que está atrasado. Não adivinha gastos que você ainda não lançou.')))),
         cartaoTela('Gastos por categoria', null, categorias.length ? barrasCategoria(categorias) : h('p', { class: 'texto-suave' }, 'Os gastos do mês aparecem aqui.')),
         cartaoTela('Últimos lançamentos', ligacao('Ver todos', '#/lancamentos'), ultimos.length

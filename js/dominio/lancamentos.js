@@ -1,6 +1,7 @@
 // O que cada lançamento muda nos saldos e nas faturas. É a única fonte dessa
 // regra: criar, editar, excluir e "Recalcular saldos" usam as mesmas funções.
 import { idFatura } from './faturas.js';
+import { somaPartes } from './partes.js';
 
 /*
  Tipos:
@@ -9,7 +10,8 @@ import { idFatura } from './faturas.js';
   estorno        abate a fatura do cartão e abate a despesa
   transferencia  sai de contaId e entra em contaDestinoId (não é receita nem despesa)
   pagamento      paga a fatura com o dinheiro de contaId (não é despesa: a compra já contou)
-  ajuste         corrige o saldo; o valor pode ser negativo (não é receita nem despesa)
+  ajuste         corrige o saldo; o valor pode ser negativo (não é receita nem despesa).
+                 Com recebidoDe, é o dinheiro que outra pessoa devolveu (ver partes.js)
 */
 export function efeitos(l) {
   const e = { contas: {}, faturas: {} };
@@ -55,7 +57,8 @@ export function diferenca(antigos, novos) {
 /** Quanto o lançamento conta como receita e como despesa nos resumos. */
 export function contagem(l) {
   if (l.tipo === 'receita') return { receita: l.valor, despesa: 0 };
-  if (l.tipo === 'despesa') return { receita: 0, despesa: l.valor };
+  // A parte de outras pessoas sai do saldo ou entra na fatura, mas não é gasto nosso.
+  if (l.tipo === 'despesa') return { receita: 0, despesa: l.valor - somaPartes(l) };
   if (l.tipo === 'estorno') return { receita: 0, despesa: -l.valor };
   return { receita: 0, despesa: 0 };
 }

@@ -12,6 +12,7 @@ import {
 import { previstosNaFatura } from '../dominio/fixos.js';
 import { faturasAtuais, faturasDoMes, mesDaProximaFatura } from '../dominio/resumo.js';
 import { escolhaEspaco } from './contas.js';
+import { blocoPessoas } from './pessoas.js';
 
 export const acharFatura = (cartaoId, mes) => achar('faturas', idFatura(cartaoId, mes));
 export const mesAberto = (c) => faturaDaCompra(c, estado.hoje);
@@ -143,6 +144,7 @@ export default {
       trocar(el,
         cartoes.length ? [
           blocoTotal(),
+          blocoPessoas(true),
           cartoes.map((c) => cartaoTela(c.nome,
             h('button', { type: 'button', class: 'ligacao', 'aria-label': `Opções de ${c.nome}`, onclick: () => opcoesCartao(c) }, 'Opções'),
             medidorLimite(c),

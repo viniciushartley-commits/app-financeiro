@@ -8,6 +8,7 @@ export const estado = {
   hoje: hoje(),
   espaco: lerLocal('espaco', 'tudo'),
   usuarios: [], contas: [], cartoes: [], categorias: [], faturas: [], fixos: [], config: [],
+  deOutros: [],            // despesas com parte de outras pessoas e o que elas já devolveram
   meses: new Map(),        // "AAAA-MM" -> lançamentos do mês
   carregado: new Set(),    // coleções que já responderam pelo menos uma vez
   servidor: new Set(),     // coleções já confirmadas pelo servidor
@@ -58,6 +59,10 @@ export function iniciarOuvintes() {
       marcar(nome, snap);
     }, aoFalhar));
   }
+  cancelar.push(onSnapshot(query(collection(db, 'lancamentos'), where('deOutros', '==', true)), (snap) => {
+    estado.deOutros = snap.docs.map(paraObjeto);
+    emitir();
+  }, aoFalhar));
   ouvirMes(mesDe(estado.hoje));
 }
 
@@ -96,7 +101,7 @@ export function pararOuvintes() {
   cancelar = [];
   mesesOuvidos.clear();
   estado.meses.clear();
-  for (const n of COLECOES) estado[n] = [];
+  for (const n of [...COLECOES, 'deOutros']) estado[n] = [];
   for (const s of [estado.carregado, estado.servidor, estado.pendentes]) s.clear();
   estado.erro = null;
 }

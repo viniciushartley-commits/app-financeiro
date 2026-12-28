@@ -10,6 +10,7 @@ import { compartilhada, diferenca, espacosDasContas } from './dominio/lancamento
 import { idFatura, restanteFatura } from './dominio/faturas.js';
 import { idLancFixo, valorEm, vaiNoCartao, dataEm, aLancarNoCartao } from './dominio/fixos.js';
 import { faturaDaCompra } from './dominio/faturas.js';
+import { camposPartes, partesDoFixo } from './dominio/partes.js';
 import { categoriasIniciais } from './dominio/categorias.js';
 
 /** Erro com mensagem pronta para mostrar na tela. */
@@ -90,7 +91,8 @@ export function criarLancamentos(lista) {
 export async function editarLancamento(antigo, novo) {
   const mudou = {};
   for (const [k, v] of Object.entries(completar({ ...antigo, ...novo }))) {
-    if (v !== antigo[k] && !['id', 'criadoEm', 'alteradoEm'].includes(k)) mudou[k] = v;
+    const igual = Array.isArray(v) ? JSON.stringify(v) === JSON.stringify(antigo[k]) : v === (antigo[k] ?? (v === null ? null : undefined));
+    if (!igual && !['id', 'criadoEm', 'alteradoEm'].includes(k)) mudou[k] = v;
   }
   if (!Object.keys(mudou).length) return;
   const r = ref('lancamentos', antigo.id);
@@ -197,6 +199,14 @@ export function ajustarSaldo(conta, saldoReal, obs) {
   });
 }
 
+/** Dinheiro que outra pessoa devolveu: entra na conta e não é receita. */
+export function registrarRecebimento({ nome, valor, data, conta }) {
+  criarLancamentos([{
+    tipo: 'ajuste', valor, data, contaId: conta.id, espaco: conta.espaco, ...(compartilhada(conta) ? espacosDasContas(conta) : {}),
+    obs: `Recebido de ${nome}`, recebidoDe: nome, deOutros: true,
+  }]);
+}
+
 async function existe(colecao, campo, id) {
   return !(await getDocsFromServer(query(collection(db, colecao), where(campo, '==', id), limit(1)))).empty;
 }
@@ -268,6 +278,7 @@ function lancarFixo(fixoId, mes, montar, automatico = false) {
     if (!dados) return;
     const l = completar({
       tipo: f.tipo, categoriaId: f.categoriaId, obs: f.nome, fixoId, fixoMes: mes, automatico, ...dados,
+      ...(f.tipo === 'despesa' && f.partes?.length ? camposPartes(partesDoFixo(f, dados.valor)) : {}),
     });
     t.set(ref('lancamentos', id), { ...l, ...criacao(), ...(automatico ? { criadoPor: f.criadoPor } : {}) });
     aplicar(t, diferenca([], [l]));

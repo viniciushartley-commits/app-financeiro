@@ -13,13 +13,14 @@ import contas from './telas/contas.js';
 import cartoes from './telas/cartoes.js';
 import fatura from './telas/fatura.js';
 import todosCartoes from './telas/todos-cartoes.js';
+import pessoas from './telas/pessoas.js';
 import fixos from './telas/fixos.js';
 import simulador from './telas/simulador.js';
 import graficos from './telas/graficos.js';
 import categorias from './telas/categorias.js';
 import ajustes from './telas/ajustes.js';
 
-const ROTAS = { inicio, lancamentos, contas, cartoes, fatura, 'todos-cartoes': todosCartoes, fixos, simulador, graficos, categorias, ajustes };
+const ROTAS = { inicio, lancamentos, contas, cartoes, fatura, 'todos-cartoes': todosCartoes, pessoas, fixos, simulador, graficos, categorias, ajustes };
 const BARRA = [['inicio', 'Início', 'casa'], ['lancamentos', 'Lançamentos', 'lista'], null, ['cartoes', 'Cartões', 'cartao'], ['fixos', 'Fixos', 'fixos']];
 
 const raiz = document.getElementById('app');

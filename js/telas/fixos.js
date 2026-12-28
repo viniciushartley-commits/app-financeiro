@@ -14,6 +14,8 @@ import {
 import { escolhaEspaco } from './contas.js';
 import { escolhaCategoria, escolhaData, escolhaOrigem } from './form-lancamento.js';
 import { abrirDetalhe } from './lancamentos.js';
+import { partesDoFixo, somaPartes } from '../dominio/partes.js';
+import { escolhaPartes } from './form-partes.js';
 
 const NOME = { pago: 'Pago', recebido: 'Recebido', pendente: 'Pendente', atrasado: 'Atrasado', pulado: 'Dispensado', cartao: 'Na fatura', previsto: 'Vai à fatura' };
 
@@ -104,6 +106,7 @@ export function abrirFixo(id, mes) {
   const s = situacaoFixo(f, mes, estado.hoje);
   const noCartao = vaiNoCartao(f, mes);
   const n = parcelaEm(f, mes);
+  const deOutros = f.tipo === 'despesa' ? partesDoFixo(f, valorEm(f, mes)) : [];
   abrirFolha(f.nome, (fechar) => {
     const depois = (fn) => () => { fechar(); fn(); };
     const dado = (a, b) => h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, a), h('span', {}, b));
@@ -123,7 +126,8 @@ export function abrirFixo(id, mes) {
         n && dado('Parcela', `${n} de ${f.parcelas}`),
         f.fim && dado('Termina em', nomeMes(f.fim)),
         f.tipo === 'despesa' && dado('Tipo', f.classe === 'cortavel' ? 'Cortável' : 'Essencial'),
-        dado('Espaço', NOME_ESPACO[f.espaco])),
+        dado('Espaço', NOME_ESPACO[f.espaco]),
+        deOutros.length > 0 && [deOutros.map((p) => dado(`Parte de ${p.nome}`, formatar(p.valor))), dado('Sua parte', formatar(valorEm(f, mes) - somaPartes({ partes: deOutros })))]),
       noCartao && s === 'pendente' && h('small', {}, 'No cartão, ele entra sozinho na fatura quando a data chega e o app está aberto com internet.'),
       h('div', { class: 'pilha' },
         s === 'pago' ? ver : !noCartao && s !== 'pulado' && h('button', { type: 'button', class: 'botao primario', onclick: depois(() => pagarOuReceber(f, mes)) }, f.tipo === 'receita' ? 'Receber' : 'Pagar'),
@@ -146,7 +150,10 @@ export function formularioFixo(f = null) {
   };
   abrirFolha(f ? 'Editar fixo' : 'Novo fixo', (fechar) => {
     const nome = h('input', { maxlength: '60', value: f?.nome || '', autocomplete: 'off', placeholder: 'Ex.: Aluguel, internet, streaming' });
-    const valor = campoDinheiro({ rotulo: 'Valor por mês' });
+    const valor = campoDinheiro({ rotulo: 'Valor por mês', aoMudar: () => partes.recalcular() });
+    // Ao editar, as partes são mostradas para o valor de hoje do fixo.
+    const valorHoje = f && valorEm(f, atual < f.inicio ? f.inicio : atual);
+    const partes = escolhaPartes(f && partesDoFixo(f, valorHoje), () => (f ? valorHoje : valor.centavos));
     const dia = seletor(Array.from({ length: 31 }, (_, i) => ({ valor: i + 1, rotulo: `Dia ${i + 1}` })), f?.dia || 5);
     const classe = escolha([{ valor: 'essencial', rotulo: 'Essencial' }, { valor: 'cortavel', rotulo: 'Cortável' }], f?.classe || 'essencial', null, { rotulo: 'Essencial ou cortável' });
     const meio = h('div', { class: 'pilha' });
@@ -154,6 +161,7 @@ export function formularioFixo(f = null) {
     let categoria; let origem; let inicio; let parcelas; let ultimo;
 
     function pintarMeio() {
+      partes.hidden = s.tipo !== 'despesa';
       categoria = escolhaCategoria(s.espaco, s.tipo, s.categoriaId, (v) => { s.categoriaId = v; });
       origem = escolhaOrigem(s.espaco, s.tipo === 'receita' ? 'Entra em' : 'Pago com', s.origem, { cartoes: s.tipo === 'despesa', manter: f && s.origem }, (v) => { s.origem = v; pintarFim(); });
       s.origem = origem.valor;
@@ -195,6 +203,7 @@ export function formularioFixo(f = null) {
           if (!origem.valor) throw new Aviso('Crie uma conta antes de cadastrar um fixo.');
           const cartaoId = origem.valor.startsWith('k:') ? origem.valor.slice(2) : null;
           const n = Number(parcelas.value);
+          const deOutros = partes.hidden ? [] : partes.conferir();
           if (s.termino === 'parcelas' && (!Number.isInteger(n) || n < 1 || n > 600)) throw new Aviso('Digite um número de parcelas entre 1 e 600.');
           if (s.termino === 'mes' && ultimo.value < inicio.value) throw new Aviso('O último mês não pode ser antes do início.');
           const campos = {
@@ -205,6 +214,7 @@ export function formularioFixo(f = null) {
             classe: s.tipo === 'despesa' ? classe.valor : null, inicio: inicio.value,
             fim: { nunca: null, parcelas: fimPorParcelas(inicio.value, n || 1), mes: ultimo.value }[s.termino],
             parcelas: s.termino === 'parcelas' ? n : null,
+            partes: deOutros.length ? deOutros : null, partesBase: deOutros.length ? (f ? valorHoje : valor.centavos) : null,
           };
           if (f) {
             if (campos.inicio !== f.inicio) campos.valores = [{ ...f.valores[0], desde: [campos.inicio, f.valores[0].desde].sort()[0] }, ...f.valores.slice(1)];
@@ -219,7 +229,7 @@ export function formularioFixo(f = null) {
       escolhaEspaco(s.espaco, (v) => { Object.assign(s, { espaco: v, categoriaId: null, origem: s.origem?.startsWith('c:') ? s.origem : null }); pintarMeio(); })],
     campo('Nome', nome),
     h('div', { class: f ? 'pilha' : 'lado-a-lado' }, !f && campo('Valor por mês', valor), campo('Dia', dia)),
-    meio, fim, h('div', { class: 'fixo-embaixo' }, botao));
+    meio, partes, fim, h('div', { class: 'fixo-embaixo' }, botao));
   });
 }
 

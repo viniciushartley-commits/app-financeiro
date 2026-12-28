@@ -7,6 +7,7 @@ import { Aviso, novoId, pagarFatura } from '../dados.js';
 import { dataCompleta, dataCurta, mesValido, nomeMes, somarMeses } from '../dominio/datas.js';
 import { formatar } from '../dominio/dinheiro.js';
 import { idFatura, periodoFatura, restanteFatura } from '../dominio/faturas.js';
+import { somaPartes } from '../dominio/partes.js';
 import { abrirLancamento, escolhaData, escolhaOrigem } from './form-lancamento.js';
 import { linhaLancamento, porDia } from './lancamentos.js';
 import {
@@ -66,6 +67,7 @@ export default {
       const previsao = previstos(c, mes);
       const somaPrevista = previsao.reduce((s, o) => s + o.valor, 0);
       const compras = (itens || []).filter((l) => l.tipo !== 'pagamento');
+      const deOutros = compras.reduce((s, l) => s + somaPartes(l), 0);
       const pagamentos = (itens || []).filter((l) => l.tipo === 'pagamento');
       const seta = (n, rotulo, ic) => h('a', { class: 'botao-icone', 'aria-label': rotulo, href: linkFatura(c, somarMeses(mes, n)) }, icone(ic));
       trocar(el,
@@ -77,6 +79,7 @@ export default {
             h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, 'Total das compras'), dinheiro(f.total)),
             h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, 'Já pago'), dinheiro(f.pago, 'entra'))],
           somaPrevista > 0 && h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, 'Com os fixos previstos'), dinheiro(falta + somaPrevista)),
+          deOutros > 0 && h('div', { class: 'conta-linha' }, h('a', { class: 'ligacao', style: 'padding-left:0', href: '#/pessoas' }, 'De outras pessoas'), dinheiro(deOutros)),
           falta > 0 && h('button', { type: 'button', class: 'botao primario', onclick: () => abrirPagamento(c, mes) }, 'Pagar fatura'),
           medidorLimite(c)),
         pagamentos.length > 0 && cartaoTela('Pagamentos', null, h('div', { class: 'itens' }, pagamentos.map(linhaLancamento))),

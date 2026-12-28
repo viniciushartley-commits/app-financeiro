@@ -5,6 +5,7 @@
 // fixo.valores = [{ desde, valor }] guarda as mudanças "daqui em diante".
 import { dataNoMes, diferencaMeses, mesDe, somarMeses } from './datas.js';
 import { faturaDaCompra } from './faturas.js';
+import { partesDoFixo, somaPartes } from './partes.js';
 
 export const idLancFixo = (fixoId, mes) => `fx_${fixoId}_${mes}`;
 
@@ -81,12 +82,18 @@ export function previstosNaFatura(fixos, cartao, faturaMes, hoje) {
   return lista.sort((a, b) => a.data.localeCompare(b.data));
 }
 
-/** Soma dos fixos de um mês, ignorando os cortados e os dispensados. */
+/** Quanto do fixo é nosso, sem a parte de outras pessoas. */
+export const nossoValorEm = (f, mes) => {
+  const valor = valorEm(f, mes);
+  return valor - somaPartes({ partes: partesDoFixo(f, valor) });
+};
+
+/** Soma dos fixos de um mês, ignorando os cortados, os dispensados e a parte dos outros. */
 export function totalFixos(fixos, mes, cortados = new Set()) {
   const t = { receita: 0, despesa: 0 };
   for (const f of fixos) {
     if (cortados.has(f.id) || !ocorreEm(f, mes) || f.meses?.[mes]?.pulado) continue;
-    t[f.tipo] += valorEm(f, mes);
+    t[f.tipo] += nossoValorEm(f, mes);
   }
   return t;
 }

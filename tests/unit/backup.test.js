@@ -41,7 +41,7 @@ test('CSV no formato brasileiro, sem fórmulas e sem quebrar colunas', () => {
   const csv = gerarCsv([{ tipo: 'despesa', valor: 123456, data: '2027-01-05', espaco: 'loja', contaId: 'a', obs: '=SOMA(A1)', criadoPor: 'u' }], nomes);
   const linha = csv.split('\r\n')[1];
   assert.ok(csv.startsWith('\uFEFFData;Tipo'));
-  assert.equal(linha, `05/01/2027;Despesa;'=SOMA(A1);;Loja;"Banco; ""A""";;;;;1234,56;0,00;1234,56;Ana;`);
+  assert.equal(linha, `05/01/2027;Despesa;'=SOMA(A1);;Loja;"Banco; ""A""";;;;;1234,56;0,00;1234,56;Ana;;`);
 });
 
 test('backup aceita limite vazio e conta compartilhada; backup antigo continua igual', () => {

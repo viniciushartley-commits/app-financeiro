@@ -1,9 +1,8 @@
 import { h, trocar, icone } from '../ui/dom.js';
-import { cartaoTela, dinheiro, ligacao, vazio } from '../ui/componentes.js';
+import { cartaoTela, dinheiro, exibir, ligacao, vazio } from '../ui/componentes.js';
 import { barrasCategoria } from '../ui/graficos.js';
 import { estado, achar, cartoesAtivos, contasAtivas, lancamentosDoMes } from '../estado.js';
 import { dataCurta, dataFalada, mesDe, nomeMes } from '../dominio/datas.js';
-import { formatar } from '../dominio/dinheiro.js';
 import { idFatura, restanteFatura } from '../dominio/faturas.js';
 import { noEspaco, totais } from '../dominio/lancamentos.js';
 import { aVencer, faturasAtuais, previsao } from '../dominio/resumo.js';
@@ -81,8 +80,8 @@ export default {
           h('details', { class: 'dobra previsao', open: contaAberta, ontoggle: (e) => { contaAberta = e.target.open; } },
             h('summary', {}, h('span', {}, 'Sobra prevista no fim do mês'), dinheiro(p.sobra, p.sobra < 0 ? 'negativo' : '')),
             h('div', { class: 'pilha' }, linha('Saldo de hoje', p.saldo),
-              p.compartilhado !== 0 && h('small', {}, `${formatar(p.compartilhado)} desse saldo é de conta compartilhada. O que falta pagar e receber da ${espaco === 'casa' ? 'Loja' : 'Casa'} não entra aqui; para a conta completa, veja Tudo.`), linha('Fixos a receber', p.aReceber, 'entra'), linha('Fixos a pagar', -p.fixosAPagar), linha('Faturas que vencem no mês', -p.faturas),
-              devem > 0 && h('small', {}, `As faturas entram com o valor cheio. Os ${formatar(devem)} que outras pessoas devem não estão somados aqui.`),
+              p.compartilhado !== 0 && h('small', {}, `${exibir(p.compartilhado)} desse saldo é de conta compartilhada. O que falta pagar e receber da ${espaco === 'casa' ? 'Loja' : 'Casa'} não entra aqui; para a conta completa, veja Tudo.`), linha('Fixos a receber', p.aReceber, 'entra'), linha('Fixos a pagar', -p.fixosAPagar), linha('Faturas que vencem no mês', -p.faturas),
+              devem > 0 && h('small', {}, `As faturas entram com o valor cheio. Os ${exibir(devem)} que outras pessoas devem não estão somados aqui.`),
               h('small', {}, 'Inclui o que está atrasado. Não adivinha gastos que você ainda não lançou.')))),
         cartaoTela('Gastos por categoria', null, categorias.length ? barrasCategoria(categorias) : h('p', { class: 'texto-suave' }, 'Os gastos do mês aparecem aqui.')),
         cartaoTela('Últimos lançamentos', ligacao('Ver todos', '#/lancamentos'), ultimos.length

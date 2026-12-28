@@ -2,6 +2,7 @@ import { h, trocar, icone } from './dom.js';
 import { formatar, lerDigitos } from '../dominio/dinheiro.js';
 import { nomeMes, somarMeses } from '../dominio/datas.js';
 import { traduzirErro } from '../dados.js';
+import { estado } from '../estado.js';
 
 let areaAvisos;
 /** Mensagem curta no rodapé. tipo: 'ok' | 'erro' */
@@ -158,7 +159,10 @@ export function vazio(titulo, texto, rotuloBotao, acao) {
     rotuloBotao && h('button', { type: 'button', class: 'botao primario', onclick: acao }, rotuloBotao));
 }
 
-export const dinheiro = (v, classe = '') => h('span', { class: `valor ${classe}` }, formatar(v));
+/** Texto de um valor em tela de consulta: respeita o botão de ocultar valores. */
+export const exibir = (v) => (estado.ocultar ? 'R$\u00a0••••' : formatar(v));
+// Com os valores ocultos, o vermelho de saldo negativo também some.
+export const dinheiro = (v, classe = '') => h('span', { class: `valor ${estado.ocultar && classe === 'negativo' ? '' : classe}` }, exibir(v));
 
 export function cartaoTela(titulo, acao, ...filhos) {
   return h('section', { class: 'bloco' },

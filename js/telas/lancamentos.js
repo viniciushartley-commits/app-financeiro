@@ -1,6 +1,6 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, cartaoTela, confirmar, dinheiro, executar, navegadorMes, perguntar, seletor, vazio,
+  abrirFolha, avisar, cartaoTela, confirmar, dinheiro, exibir, executar, navegadorMes, perguntar, seletor, vazio,
 } from '../ui/componentes.js';
 import {
   estado, achar, doEspaco, lancamentosDoMes, nomePessoa, NOME_ESPACO, ouvirMes, paraObjeto,
@@ -8,7 +8,6 @@ import {
 import { excluirLancamento, excluirParcelas, fixoNoCartao } from '../dados.js';
 import { db, collection, getDocs, query, where } from '../firebase.js';
 import { dataCompleta, dataFalada, diferencaMeses, instante, mesCurto, mesDe, mesValido, nomeMes, somarMeses } from '../dominio/datas.js';
-import { formatar } from '../dominio/dinheiro.js';
 import { faturaDaCompra } from '../dominio/faturas.js';
 import { noEspaco, totais } from '../dominio/lancamentos.js';
 import { somaPartes } from '../dominio/partes.js';
@@ -30,7 +29,7 @@ export function descrever(l) {
   return {
     titulo: l.obs || categoria, emoji: cat?.icone || '•', svg: cat ? null : 'lista',
     onde: [estado.espaco === 'tudo' && NOME_ESPACO[l.espacoDestino ? 'ambos' : l.espaco], l.tipo === 'estorno' && 'Estorno', l.obs && categoria, l.cartaoId ? nomeCartao(l.cartaoId) : nomeConta(l.contaId),
-      l.partes?.length && `${formatar(somaPartes(l))} de ${l.partes.map((p) => p.nome).join(', ')}`].filter(Boolean).join(' · '),
+      l.partes?.length && `${exibir(somaPartes(l))} de ${l.partes.map((p) => p.nome).join(', ')}`].filter(Boolean).join(' · '),
   };
 }
 
@@ -85,7 +84,7 @@ export function abrirDetalhe(l) {
         l.tipo !== 'transferencia' && linhaDado('Espaço', NOME_ESPACO[l.espacoDestino ? 'ambos' : l.espaco]),
         l.fixoId && linhaDado('Origem', `Fixo de ${nomeMes(l.fixoMes)}`),
         l.obs && linhaDado('Observação', l.obs),
-        l.partes?.length > 0 && [l.partes.map((p) => linhaDado(`Parte de ${p.nome}`, formatar(p.valor))), linhaDado('Sua parte', formatar(l.valor - somaPartes(l)))],
+        l.partes?.length > 0 && [l.partes.map((p) => linhaDado(`Parte de ${p.nome}`, exibir(p.valor))), linhaDado('Sua parte', exibir(l.valor - somaPartes(l)))],
         linhaDado(l.automatico ? 'Lançado sozinho, fixo de' : 'Criado por', quando(l.criadoPor, l.criadoEm)),
         l.alteradoPor && linhaDado('Alterado por', quando(l.alteradoPor, l.alteradoEm))),
       h('div', { class: editavel ? 'lado-a-lado' : 'pilha' }, excluir,
@@ -114,7 +113,7 @@ async function comoExcluir(l, cartao) {
     pagamento: 'O valor volta para a conta e a fatura fica em aberto de novo.',
     transferencia: 'O valor volta para a conta de origem.',
   }[l.tipo] || (l.fixoId ? (fixoNoCartao(l) ? 'O fixo fica dispensado neste mês.' : 'O fixo volta a ficar pendente neste mês.') : 'O saldo ou a fatura é corrigido na hora.');
-  return await confirmar('Excluir lançamento?', `${descrever(l).titulo}, ${formatar(Math.abs(l.valor))}. ${extra}`, 'Excluir') ? () => excluirLancamento(l) : null;
+  return await confirmar('Excluir lançamento?', `${descrever(l).titulo}, ${exibir(Math.abs(l.valor))}. ${extra}`, 'Excluir') ? () => excluirLancamento(l) : null;
 }
 
 // A tela sempre abre no mês atual e sem filtros, ou com o que veio no endereço.

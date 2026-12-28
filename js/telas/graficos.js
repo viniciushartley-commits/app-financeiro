@@ -1,11 +1,10 @@
 import { h, trocar } from '../ui/dom.js';
-import { avisar, cartaoTela, dinheiro, vazio } from '../ui/componentes.js';
+import { avisar, cartaoTela, dinheiro, exibir, vazio } from '../ui/componentes.js';
 import { barrasCategoria, colunasMeses } from '../ui/graficos.js';
 import { estado, achar, NOME_ESPACO, paraObjeto } from '../estado.js';
 import { traduzirErro } from '../dados.js';
 import { db, collection, getDocs, query, where } from '../firebase.js';
 import { mesCurto, mesDe, nomeMes, somarMeses } from '../dominio/datas.js';
-import { formatar } from '../dominio/dinheiro.js';
 import { porCategoria, totais } from '../dominio/lancamentos.js';
 import { ultimosMeses } from '../dominio/resumo.js';
 
@@ -60,7 +59,7 @@ export default {
           h('div', { class: 'conta-linha total' }, h('span', {}, 'Diferença'), dinheiro(resultado, resultado < 0 ? 'negativo' : ''))),
         cartaoTela('Gastos por categoria', null, itens.length ? barrasCategoria(itens) : h('p', { class: 'texto-suave' }, 'Nenhum gasto neste mês.')),
         h('details', { class: 'dobra' }, h('summary', {}, 'Ver os seis meses em números'),
-          h('div', { class: 'bloco' }, dados.map((x) => h('div', { class: 'conta-linha' }, h('span', {}, mesCurto(x.mes)), h('span', { class: 'valor' }, `${formatar(x.receita)} − ${formatar(x.despesa)}`))))));
+          h('div', { class: 'bloco' }, dados.map((x) => h('div', { class: 'conta-linha' }, h('span', {}, mesCurto(x.mes)), h('span', { class: 'valor' }, `${exibir(x.receita)} − ${exibir(x.despesa)}`))))));
     }
     return atualizar;
   },

@@ -34,6 +34,17 @@ function montarMoldura() {
   const titulo = h('h1', {});
   const rede = h('span', { class: 'rede', hidden: true, role: 'status' });
   const voltar = h('a', { class: 'botao-icone', 'aria-label': 'Voltar', hidden: true }, icone('voltar'));
+  const olho = h('button', { type: 'button', class: 'botao-icone', onclick: () => {
+    estado.ocultar = !estado.ocultar;
+    gravarLocal('ocultar', estado.ocultar);
+    pintarOlho();
+    emitir();
+  } });
+  const pintarOlho = () => {
+    olho.setAttribute('aria-label', estado.ocultar ? 'Mostrar valores' : 'Ocultar valores');
+    trocar(olho, icone(estado.ocultar ? 'olho-fechado' : 'olho'));
+  };
+  pintarOlho();
   const espacos = escolha([{ valor: 'casa', rotulo: 'Casa' }, { valor: 'loja', rotulo: 'Loja' }, { valor: 'tudo', rotulo: 'Tudo' }], estado.espaco,
     (v) => { estado.espaco = v; gravarLocal('espaco', v); emitir(); }, { rotulo: 'Espaço' });
   const conteudo = h('main', {});
@@ -41,7 +52,7 @@ function montarMoldura() {
     ? h('a', { href: `#/${b[0]}` }, icone(b[2]), b[1])
     : h('button', { type: 'button', class: 'botao-novo', 'aria-label': 'Novo lançamento', onclick: () => abrirLancamento() }, icone('mais'))));
   trocar(raiz,
-    h('header', { class: 'topo' }, h('div', { class: 'topo-linha' }, voltar, titulo, rede,
+    h('header', { class: 'topo' }, h('div', { class: 'topo-linha' }, voltar, titulo, rede, olho,
       h('a', { class: 'botao-icone', href: '#/ajustes', 'aria-label': 'Ajustes' }, icone('ajustes'))), espacos),
     conteudo, h('nav', { class: 'barra', 'aria-label': 'Principal' }, links));
   partes = { titulo, rede, voltar, espacos, conteudo, links };

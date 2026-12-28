@@ -1,7 +1,6 @@
 // Gráficos simples em HTML, com valores sempre escritos ao lado das barras.
 import { h } from './dom.js';
-import { dinheiro } from './componentes.js';
-import { formatar } from '../dominio/dinheiro.js';
+import { dinheiro, exibir } from './componentes.js';
 import { mesCurto, nomeMes } from '../dominio/datas.js';
 
 /** Barras horizontais por categoria. itens: [{ nome, icone, valor, href }] */
@@ -22,7 +21,7 @@ export function colunasMeses(dados, escolhido, aoEscolher) {
     h('div', { class: 'legenda' }, h('span', {}, h('i', { class: 'serie-entra' }), 'Receitas'), h('span', {}, h('i', { class: 'serie-sai' }), 'Despesas')),
     h('div', { class: 'colunas', role: 'group', 'aria-label': 'Receitas e despesas por mês' }, dados.map((d) => h('button', {
       type: 'button', 'aria-pressed': String(d.mes === escolhido), onclick: () => aoEscolher(d.mes),
-      'aria-label': `${nomeMes(d.mes)}: receitas ${formatar(d.receita)}, despesas ${formatar(d.despesa)}`,
+      'aria-label': `${nomeMes(d.mes)}: receitas ${exibir(d.receita)}, despesas ${exibir(d.despesa)}`,
     }, h('i', { class: 'serie-entra', altura: parte(d.receita) }), h('i', { class: 'serie-sai', altura: parte(d.despesa) })))),
     h('div', { class: 'colunas-meses', 'aria-hidden': 'true' }, dados.map((d) => h('span', {}, mesCurto(d.mes)))),
   ];

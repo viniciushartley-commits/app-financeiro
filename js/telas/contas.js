@@ -1,6 +1,6 @@
 import { h, trocar } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, CORES, dinheiro, escolha, escolhaCor, executar, seletor, vazio,
+  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, CORES, dinheiro, escolha, escolhaCor, executar, exibir, seletor, vazio,
 } from '../ui/componentes.js';
 import { estado, contasAtivas, NOME_ESPACO } from '../estado.js';
 import { Aviso, ajustarSaldo, excluirSemHistorico, salvar, salvarConta } from '../dados.js';
@@ -16,7 +16,7 @@ export function notaCompartilhada(contas) {
   const partilhadas = contas.filter(compartilhada);
   if (estado.espaco === 'tudo' || !partilhadas.length) return null;
   const outro = estado.espaco === 'casa' ? 'Loja' : 'Casa';
-  return h('small', {}, `Inclui ${formatar(saldoTotal(partilhadas))} de conta compartilhada: é o mesmo dinheiro que aparece na ${outro}. Em Tudo ele conta uma vez só.`);
+  return h('small', {}, `Inclui ${exibir(saldoTotal(partilhadas))} de conta compartilhada: é o mesmo dinheiro que aparece na ${outro}. Em Tudo ele conta uma vez só.`);
 }
 
 export const linhaConta = (c, aoTocar) => h('button', { type: 'button', class: 'item', onclick: aoTocar || (() => abrirConta(c)) },
@@ -81,7 +81,7 @@ function abrirConta(c) {
           avisar('Há fixos ativos nesta conta. Troque a conta deles ou encerre antes de arquivar.', 'erro');
           return;
         }
-        const aviso = c.saldo ? ` O saldo de ${formatar(c.saldo)} deixa de entrar no total.` : '';
+        const aviso = c.saldo ? ` O saldo de ${exibir(c.saldo)} deixa de entrar no total.` : '';
         if (!await confirmar('Arquivar conta?', `Ela some das listas, mas o histórico continua.${aviso}`, 'Arquivar', false)) return;
       }
       salvar('contas', c.id, { arquivada: !c.arquivada });

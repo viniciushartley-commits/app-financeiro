@@ -1,13 +1,12 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, dinheiro, escolha, executar, navegadorMes, seletor, vazio,
+  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, dinheiro, exibir, escolha, executar, navegadorMes, seletor, vazio,
 } from '../ui/componentes.js';
 import { estado, achar, doEspaco, lerLocal, NOME_ESPACO } from '../estado.js';
 import {
   Aviso, buscarLancamento, excluirFixo, mudarMesDoFixo, pagarFixo, salvar,
 } from '../dados.js';
 import { dataCompleta, dataCurta, diferencaMeses, mesCurto, mesDe, nomeMes, somarMeses } from '../dominio/datas.js';
-import { formatar } from '../dominio/dinheiro.js';
 import {
   dataEm, emAberto, fimPorParcelas, mudarValorDesde, ocorreEm, parcelaEm, situacaoFixo, totalFixos, vaiNoCartao, valorEm,
 } from '../dominio/fixos.js';
@@ -127,7 +126,7 @@ export function abrirFixo(id, mes) {
         f.fim && dado('Termina em', nomeMes(f.fim)),
         f.tipo === 'despesa' && dado('Tipo', f.classe === 'cortavel' ? 'Cortável' : 'Essencial'),
         dado('Espaço', NOME_ESPACO[f.espaco]),
-        deOutros.length > 0 && [deOutros.map((p) => dado(`Parte de ${p.nome}`, formatar(p.valor))), dado('Sua parte', formatar(valorEm(f, mes) - somaPartes({ partes: deOutros })))]),
+        deOutros.length > 0 && [deOutros.map((p) => dado(`Parte de ${p.nome}`, exibir(p.valor))), dado('Sua parte', exibir(valorEm(f, mes) - somaPartes({ partes: deOutros })))]),
       noCartao && s === 'pendente' && h('small', {}, 'No cartão, ele entra sozinho na fatura quando a data chega e o app está aberto com internet.'),
       h('div', { class: 'pilha' },
         s === 'pago' ? ver : !noCartao && s !== 'pulado' && h('button', { type: 'button', class: 'botao primario', onclick: depois(() => pagarOuReceber(f, mes)) }, f.tipo === 'receita' ? 'Receber' : 'Pagar'),
@@ -261,7 +260,7 @@ export default {
         cartaoTela(null, null, h('div', { class: 'dupla' },
           h('div', {}, h('small', {}, 'Receitas fixas'), dinheiro(t.receita, 'entra')),
           h('div', {}, h('small', {}, 'Gastos fixos'), dinheiro(t.despesa, 'sai'))),
-        faltam > 0 && h('small', {}, `Ainda faltam ${formatar(faltam)} em gastos deste mês.`),
+        faltam > 0 && h('small', {}, `Ainda faltam ${exibir(faltam)} em gastos deste mês.`),
         h('a', { class: 'botao', href: '#/simulador' }, icone('tesoura'), 'Simular cortes')),
         antigos.length > 0 && cartaoTela('Atrasados de outros meses', null, h('div', { class: 'itens' }, antigos.map((o) => linhaFixo(o.fixo, o.mes, true)))),
         grupo('Essenciais', doMes.filter((f) => f.tipo === 'despesa' && f.classe !== 'cortavel')),

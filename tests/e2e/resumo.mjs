@@ -113,4 +113,50 @@ teste('todas as telas em 360x800 e 412x915, com nomes longos e valores altos', a
   }));
 });
 
+teste('ocultar valores esconde o dinheiro em todas as telas e continua ao reabrir', async () => {
+  // Texto e rótulos de leitor de tela, fora dos campos em que se digita.
+  const aparece = () => a.evaluate(() => {
+    const area = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+    const textos = [area.textContent, ...[...area.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label'))];
+    return textos.join('\n').match(/.{0,30}R\$\s-?\d.{0,12}/g) || [];
+  });
+  await ir(a, 'inicio');
+  await a.locator('.destaque').getByText(/\d,\d\d/).waitFor();
+  assert.ok((await aparece()).length > 5);
+  await a.getByRole('button', { name: 'Ocultar valores' }).click();
+  await a.locator('.destaque').getByText('••••').waitFor();
+  await conferirTela(a, '05-oculto-360');
+  await a.reload();
+  await a.locator('.destaque').getByText('••••').waitFor();
+  for (const rota of ['inicio', 'lancamentos', 'cartoes', 'todos-cartoes', `fatura/k/${mesDe(somarDias(h, 3))}`, `fatura/longo/${somarMeses(mes, 1)}`, 'pessoas', 'fixos', 'simulador', 'graficos', 'contas']) {
+    await ir(a, rota);
+    await a.locator('main > *').first().waitFor();
+    if (rota === 'graficos') await a.locator('.colunas').waitFor();
+    await a.waitForTimeout(150);
+    assert.deepEqual(await aparece(), [], `valor à mostra em ${rota}`);
+  }
+  for (const [rota, item] of [['contas', 'Conta conjunta'], ['fixos', 'Plano de saúde'], ['lancamentos', 'Pagamento-de-cliente']]) {
+    await ir(a, rota);
+    await a.locator('.item', { hasText: item }).click();
+    await folha(a).waitFor();
+    assert.deepEqual(await aparece(), [], `valor à mostra no painel de ${item}`);
+    await a.keyboard.press('Escape');
+    await fechou(a);
+  }
+  // Ao lançar, o valor digitado aparece, mas o saldo das contas da lista não.
+  await a.locator('.botao-novo').click();
+  await folha(a).getByRole('button', { name: 'Transferência', exact: true }).click();
+  assert.deepEqual(await aparece(), []);
+  await folha(a).getByLabel('Valor', { exact: true }).fill('1234');
+  assert.match(await folha(a).getByLabel('Valor', { exact: true }).inputValue(), /12,34/);
+  await a.keyboard.press('Escape');
+  await fechou(a);
+  // É por aparelho: o outro continua vendo, e o botão traz os valores de volta.
+  await ir(b, 'inicio');
+  await b.locator('.destaque').getByText(/\d,\d\d/).waitFor();
+  await ir(a, 'inicio');
+  await a.getByRole('button', { name: 'Mostrar valores' }).click();
+  await a.locator('.destaque').getByText(/\d,\d\d/).waitFor();
+});
+
 teste('console sem erros inesperados', semErrosNoConsole);

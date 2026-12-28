@@ -7,6 +7,7 @@ export const estado = {
   usuario: null,
   hoje: hoje(),
   espaco: lerLocal('espaco', 'tudo'),
+  ocultar: lerLocal('ocultar', false), // valores escondidos neste aparelho
   usuarios: [], contas: [], cartoes: [], categorias: [], faturas: [], fixos: [], config: [],
   deOutros: [],            // despesas com parte de outras pessoas e o que elas já devolveram
   meses: new Map(),        // "AAAA-MM" -> lançamentos do mês

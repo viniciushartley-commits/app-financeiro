@@ -1,11 +1,10 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, CORES, dinheiro, escolhaCor, executar, seletor, vazio,
+  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, CORES, dinheiro, exibir, escolhaCor, executar, seletor, vazio,
 } from '../ui/componentes.js';
 import { estado, achar, cartoesAtivos, doEspaco, NOME_ESPACO } from '../estado.js';
 import { Aviso, excluirSemHistorico, salvar } from '../dados.js';
 import { dataCurta, mesCurto, mesDe } from '../dominio/datas.js';
-import { formatar } from '../dominio/dinheiro.js';
 import {
   faturaDaCompra, idFatura, limiteDisponivel, limiteUsado, periodoFatura, restanteFatura, situacaoFatura,
 } from '../dominio/faturas.js';
@@ -82,7 +81,7 @@ export function opcoesCartao(c) {
           return;
         }
         const usado = limiteUsado(c, estado.faturas);
-        const texto = usado > 0 ? ` Ainda há ${formatar(usado)} em faturas a pagar, que somem dos avisos.` : '';
+        const texto = usado > 0 ? ` Ainda há ${exibir(usado)} em faturas a pagar, que somem dos avisos.` : '';
         if (!await confirmar('Arquivar cartão?', `Ele some das listas, mas o histórico continua.${texto}`, 'Arquivar', false)) return;
       }
       salvar('cartoes', c.id, { arquivada: !c.arquivada });
@@ -94,7 +93,7 @@ export function opcoesCartao(c) {
       if (await executar(excluir, () => excluirSemHistorico('cartoes', c))) { fechar(); location.hash = '#/cartoes'; avisar('Cartão excluído.'); }
     } }, 'Excluir');
     return [
-      h('small', {}, `${NOME_ESPACO[c.espaco]} · fecha dia ${c.fechamento} · vence dia ${c.vencimento}${c.limite ? ` · limite ${formatar(c.limite)}` : ''}`),
+      h('small', {}, `${NOME_ESPACO[c.espaco]} · fecha dia ${c.fechamento} · vence dia ${c.vencimento}${c.limite ? ` · limite ${exibir(c.limite)}` : ''}`),
       h('div', { class: 'pilha' },
         h('button', { type: 'button', class: 'botao primario', onclick: () => { fechar(); formularioCartao(c); } }, 'Editar'),
         h('div', { class: 'lado-a-lado' }, arquivar, excluir)),
@@ -109,7 +108,7 @@ export function medidorLimite(c) {
   return h('div', { class: 'pilha' },
     h('div', { class: 'medidor', role: 'img', 'aria-label': `${Math.round(usado)}% do limite usado` }, h('i', { largura: usado, cor: c.cor })),
     h('div', { class: 'conta-linha' }, h('small', {}, 'Limite disponível'),
-      h('small', {}, dinheiro(livre, livre < 0 ? 'negativo' : ''), ` de ${formatar(c.limite)}`)));
+      h('small', {}, dinheiro(livre, livre < 0 ? 'negativo' : ''), ` de ${exibir(c.limite)}`)));
 }
 
 /** Fixos do cartão que ainda vão entrar em uma fatura. */

@@ -1,7 +1,7 @@
 // Formulário de receita, despesa (conta ou cartão), estorno e transferência.
 import { h, trocar } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, chave, escolha, executar, ligacao, seletor,
+  abrirFolha, avisar, campo, campoDinheiro, chave, escolha, executar, exibir, ligacao, seletor,
 } from '../ui/componentes.js';
 import {
   estado, achar, cartoesAtivos, categoriasDe, contasAtivas, contasParaEscolher, gravarLocal, lerLocal, NOME_ESPACO,
@@ -116,7 +116,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
         const contas = contasAtivas('tudo');
         const opcoes = (lista) => ['ambos', 'casa', 'loja'].map((e) => ({
           grupo: NOME_ESPACO[e],
-          opcoes: lista.filter((c) => c.espaco === e).map((c) => ({ valor: `c:${c.id}`, rotulo: `${c.nome} (${formatar(c.saldo)})` })),
+          opcoes: lista.filter((c) => c.espaco === e).map((c) => ({ valor: `c:${c.id}`, rotulo: `${c.nome} (${exibir(c.saldo)})` })),
         })).filter((g) => g.opcoes.length);
         for (const id of [antigo?.contaId, antigo?.contaDestinoId]) {
           const c = id && achar('contas', id);

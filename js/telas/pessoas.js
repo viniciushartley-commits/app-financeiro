@@ -1,7 +1,7 @@
 // O que outras pessoas devem: a parte delas em compras do cartão, em fixos e em gastos da conta.
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campoDinheiro, cartaoTela, dinheiro, executar, vazio,
+  abrirFolha, avisar, campoDinheiro, cartaoTela, dinheiro, executar, exibir, vazio,
 } from '../ui/componentes.js';
 import { estado, achar, gravarLocal, lerLocal } from '../estado.js';
 import { Aviso, registrarRecebimento } from '../dados.js';
@@ -50,7 +50,7 @@ const linhaDivida = (i) => h('button', { type: 'button', class: 'item', onclick:
     h('small', {}, [dataCurta(i.l.data), i.l.parcelas > 1 && `${i.l.parcela}/${i.l.parcelas}`,
       i.l.cartaoId ? `${achar('cartoes', i.l.cartaoId)?.nome || 'Cartão'}, ${mesCurto(i.l.faturaMes)}` : achar('contas', i.l.contaId)?.nome].filter(Boolean).join(' · '))),
   h('span', { class: 'item-lado' }, dinheiro(i.falta || i.valor),
-    !i.falta ? h('span', { class: 'etiqueta pago' }, 'Recebido') : i.falta < i.valor && h('small', {}, `de ${formatar(i.valor)}`)));
+    !i.falta ? h('span', { class: 'etiqueta pago' }, 'Recebido') : i.falta < i.valor && h('small', {}, `de ${exibir(i.valor)}`)));
 
 const dobra = (titulo, linhas) => linhas.length > 0 && h('details', { class: 'dobra' },
   h('summary', {}, titulo), h('div', { class: 'itens' }, linhas));

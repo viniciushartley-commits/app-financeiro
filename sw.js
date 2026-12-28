@@ -2,7 +2,7 @@
 // geradas por "npm run versao": qualquer mudança em um arquivo muda este script,
 // e é isso que faz o navegador perceber que há versão nova.
 /* gerado */
-const VERSAO = '62fc4de2';
+const VERSAO = 'bc2f6b4f';
 const ARQUIVOS = {
   "index.html": "6ePMxZg3Aj9NRIv6Ejhkv47P9iWEv6QCyTdK35duF7M=",
   "manifest.webmanifest": "6nTU4vJZXY1FnOHBR5fNzbq3UyaDYhMsWd60XHNe8mY=",
@@ -14,7 +14,7 @@ const ARQUIVOS = {
   "js/app.js": "JPC+O2bvWwg7o+mn06ePskr6NL7sJQAO8IE+rXMtmaU=",
   "js/backup.js": "5M5N+Y+nEHSxKyyJBgCtbjHmQvb7QXPTgFuk8zHcQnQ=",
   "js/config.js": "AMYij3ZgvAGHaHpde+z/pM0cUl74uJZRjVKQXWSKUk0=",
-  "js/dados.js": "/W3OsJ/iUOJwYvPDfuX6o2nNlcMcqVE4d2Aq+DRPOeU=",
+  "js/dados.js": "wUYsa5o3bS3YmkrN4uTCdVLnUPAkf6bc8GARzjh0zb4=",
   "js/dominio/backup.js": "zu+VK2FDCgqpXuTrTkgEEVI39n4Q5ENbSp9AYQ36AjE=",
   "js/dominio/categorias.js": "lQQayZ5mjRP0zY7FbYtBxlBJtz4Gj1zLVrNWJE6lNnc=",
   "js/dominio/datas.js": "SuJ6JGXD3611PVoxV2zZjC5BMUBped/Zln4HI1sjEd8=",

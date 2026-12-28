@@ -277,11 +277,13 @@ function lancarFixo(fixoId, mes, montar, automatico = false) {
 }
 
 let lancando = false;
-const falhou = new Set();
+const falhou = new Map(); // id -> quando pode tentar de novo
 /** Coloca nas faturas os fixos de cartão cuja data já chegou. Pode rodar nos dois aparelhos. */
 export async function lancarFixosDoCartao() {
   if (lancando || estado.importando || !navigator.onLine || !estado.servidor.has('fixos') || !estado.servidor.has('cartoes')) return;
-  const lista = aLancarNoCartao(estado.fixos, estado.hoje).filter((o) => !falhou.has(idLancFixo(o.fixo.id, o.mes)));
+  // A transação lê do servidor, então o cadastro feito agora precisa ter chegado lá.
+  if (estado.enviando || estado.pendentes.has('fixos') || estado.pendentes.has('cartoes')) return;
+  const lista = aLancarNoCartao(estado.fixos, estado.hoje).filter((o) => !(falhou.get(idLancFixo(o.fixo.id, o.mes)) > Date.now()));
   if (!lista.length) return;
   lancando = true;
   for (const o of lista) {
@@ -295,7 +297,8 @@ export async function lancarFixosDoCartao() {
         };
       }, true);
     } catch (e) {
-      falhou.add(idLancFixo(o.fixo.id, o.mes)); // tenta de novo só na próxima abertura
+      falhou.set(idLancFixo(o.fixo.id, o.mes), Date.now() + 60000);
+      setTimeout(emitir, 61000);
       console.warn('Fixo não lançado agora:', e.code || e.message);
     }
   }

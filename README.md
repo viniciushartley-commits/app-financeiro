@@ -18,6 +18,7 @@ Endereço: https://viniciushartley-commits.github.io/app-financeiro/
 | Início | Saldos, o que vence em 7 dias, faturas, previsão do mês e gastos por categoria. |
 | Lançamentos | Lista por mês, busca e filtros. Toque em um item para ver quem criou, editar ou excluir. |
 | Cartões | Limite e faturas. Toque na fatura para ver as compras e pagar. |
+| Todos os cartões | Toque em "Total das faturas" (aba Cartões) ou na soma das "Faturas atuais" (Início). Mostra o total por mês de vencimento e os próximos 12 meses. |
 | Fixos | Contas do mês, pagar, mudar valor, dispensar, encerrar e simular cortes. |
 | Ajustes (ícone no topo) | Contas, categorias, backup, CSV, recalcular saldos, versão e sair. |
 
@@ -39,6 +40,10 @@ Nos campos de valor, digite só os números: `2590` vira R$ 25,90.
 - Uma compra conta como despesa no mês da compra, e cada parcela no seu mês. O pagamento da fatura só tira dinheiro da conta.
 - O limite é opcional. Em branco, o app não mostra limite, medidor nem disponível.
 - O limite disponível desconta todas as parcelas futuras ainda não pagas.
+- "Total das faturas" usa o mês da próxima fatura a vencer que ainda tem algo a pagar, e soma os cartões ativos do espaço escolhido.
+- Fatura atrasada de mês anterior entra no total a pagar até ser paga, com destaque. O total de cada mês na lista de 12 meses é só daquele mês, para não repetir a atrasada.
+- Fixo de cartão que ainda não entrou na fatura aparece só em "Previsto", fora dos totais. Crédito em um cartão não abate a fatura de outro.
+- A soma das "Faturas atuais" no Início é a das faturas listadas ali: a aberta e as que ainda faltam pagar de cada cartão. Por isso pode juntar dois meses e ser maior que o "Total das faturas".
 - Em pagamento parcial, o resto continua na mesma fatura. Juros e multa devem ser lançados como despesa.
 - "Só as parcelas futuras" exclui as que caem depois da fatura aberta hoje.
 - Crédito por estorno ou exclusão em fatura já paga aparece como "Crédito na fatura" e não passa sozinho para a próxima.

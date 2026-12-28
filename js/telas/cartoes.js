@@ -1,4 +1,4 @@
-import { h, trocar } from '../ui/dom.js';
+import { h, trocar, icone } from '../ui/dom.js';
 import {
   abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, CORES, dinheiro, escolhaCor, executar, seletor, vazio,
 } from '../ui/componentes.js';
@@ -10,7 +10,7 @@ import {
   faturaDaCompra, idFatura, limiteDisponivel, limiteUsado, periodoFatura, restanteFatura, situacaoFatura,
 } from '../dominio/faturas.js';
 import { previstosNaFatura } from '../dominio/fixos.js';
-import { faturasAtuais } from '../dominio/resumo.js';
+import { faturasAtuais, faturasDoMes, mesDaProximaFatura } from '../dominio/resumo.js';
 import { escolhaEspaco } from './contas.js';
 
 export const acharFatura = (cartaoId, mes) => achar('faturas', idFatura(cartaoId, mes));
@@ -114,6 +114,25 @@ export function medidorLimite(c) {
 /** Fixos do cartão que ainda vão entrar em uma fatura. */
 export const previstos = (c, mes) => previstosNaFatura(estado.fixos, c, mes, estado.hoje);
 
+/** Dados que o app já escuta, no formato que as contas de fatura pedem. */
+export const dadosFaturas = () => ({ cartoes: cartoesAtivos(), faturas: estado.faturas, fixos: estado.fixos, hoje: estado.hoje });
+
+export const avisoAtraso = (valor) => valor > 0 && h('div', { class: 'recado atraso' }, icone('alerta'),
+  h('span', {}, 'Inclui ', dinheiro(valor), ' de fatura atrasada'));
+
+export const linhaPrevisto = (valor) => valor > 0 && h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, 'Previsto'), dinheiro(valor));
+
+function blocoTotal() {
+  const dados = dadosFaturas();
+  const r = faturasDoMes({ ...dados, mes: mesDaProximaFatura(dados) });
+  return h('a', { class: 'bloco tocavel', href: '#/todos-cartoes' },
+    h('div', { class: 'bloco-topo' }, h('h2', {}, 'Total das faturas'), icone('avancar')),
+    h('div', { class: 'destaque' }, dinheiro(r.aPagar)),
+    h('small', {}, `Falta pagar · vencimento em ${mesCurto(r.mes)}`),
+    avisoAtraso(r.atrasado),
+    linhaPrevisto(r.previsto));
+}
+
 export default {
   titulo: 'Cartões',
   espaco: true,
@@ -123,6 +142,7 @@ export default {
       const arquivados = estado.cartoes.filter((c) => c.arquivada && doEspaco(c));
       trocar(el,
         cartoes.length ? [
+          blocoTotal(),
           cartoes.map((c) => cartaoTela(c.nome,
             h('button', { type: 'button', class: 'ligacao', 'aria-label': `Opções de ${c.nome}`, onclick: () => opcoesCartao(c) }, 'Opções'),
             medidorLimite(c),

@@ -1,12 +1,13 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import { cartaoTela, dinheiro, ligacao, vazio } from '../ui/componentes.js';
 import { barrasCategoria } from '../ui/graficos.js';
-import { estado, cartoesAtivos, contasAtivas, lancamentosDoMes } from '../estado.js';
+import { estado, achar, cartoesAtivos, contasAtivas, lancamentosDoMes } from '../estado.js';
 import { dataCurta, dataFalada, mesDe, nomeMes } from '../dominio/datas.js';
 import { formatar } from '../dominio/dinheiro.js';
+import { idFatura, restanteFatura } from '../dominio/faturas.js';
 import { noEspaco, totais } from '../dominio/lancamentos.js';
 import { aVencer, faturasAtuais, previsao } from '../dominio/resumo.js';
-import { linhaFatura, linkFatura, mesAberto } from './cartoes.js';
+import { linhaFatura, linhaPrevisto, linkFatura, mesAberto, previstos } from './cartoes.js';
 import { formularioConta, linhaConta, notaCompartilhada, saldoTotal } from './contas.js';
 import { abrirFixo } from './fixos.js';
 import { abrirLancamento } from './form-lancamento.js';
@@ -25,6 +26,18 @@ function linhaVencimento(v) {
   ];
   return v.tipo === 'fatura' ? h('a', { class: 'item', href: linkFatura(v.cartao, v.mes) }, conteudo)
     : h('button', { type: 'button', class: 'item', onclick: () => abrirFixo(v.fixo.id, v.mes) }, conteudo);
+}
+
+/** Faturas atuais com a soma das linhas; tocar na soma abre todos os cartões. */
+function blocoFaturas(cartoes) {
+  const lista = cartoes.flatMap((c) => faturasAtuais(c, estado.faturas, estado.hoje, mesAberto(c)).map((mes) => ({ c, mes })));
+  const soma = lista.reduce((s, x) => s + Math.max(0, restanteFatura(achar('faturas', idFatura(x.c.id, x.mes)))), 0);
+  const previsto = lista.reduce((s, x) => s + previstos(x.c, x.mes).reduce((t, o) => t + o.valor, 0), 0);
+  return cartaoTela('Faturas atuais', ligacao('Ver cartões', '#/cartoes'),
+    h('a', { class: 'soma-faturas', href: '#/todos-cartoes' },
+      h('span', { class: 'pilha' }, h('small', {}, 'Soma a pagar'), h('span', { class: 'destaque-menor' }, dinheiro(soma)), linhaPrevisto(previsto)),
+      icone('avancar')),
+    h('div', { class: 'itens' }, lista.map(({ c, mes }) => linhaFatura(c, mes, true))));
 }
 
 export default {
@@ -57,8 +70,7 @@ export default {
             : h('p', { class: 'texto-suave' }, 'Nenhuma conta deste espaço. Se você usa a mesma conta para a Casa e a Loja, abra "Ver contas" e marque a conta como "Casa e Loja".')),
         (vencendo.length > 0 || fixos.length > 0) && cartaoTela('A vencer em 7 dias', ligacao('Ver fixos', '#/fixos'), vencendo.length
           ? h('div', { class: 'itens' }, vencendo.map(linhaVencimento)) : h('p', { class: 'texto-suave' }, 'Nada vence nos próximos dias e nada está atrasado.')),
-        cartoes.length > 0 && cartaoTela('Faturas atuais', ligacao('Ver cartões', '#/cartoes'),
-          h('div', { class: 'itens' }, cartoes.flatMap((c) => faturasAtuais(c, faturas, hoje, mesAberto(c)).map((m) => linhaFatura(c, m, true))))),
+        cartoes.length > 0 && blocoFaturas(cartoes),
         cartaoTela(maiuscula(nomeMes(mes)), ligacao('Gráficos', '#/graficos'),
           h('div', { class: 'dupla' },
             h('div', {}, h('small', {}, 'Receitas'), dinheiro(t.receita, 'entra')),

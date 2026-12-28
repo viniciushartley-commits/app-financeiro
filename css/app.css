@@ -82,6 +82,17 @@ main { max-width: 640px; margin: 0 auto; padding: 14px 16px calc(var(--rodape) +
 .recado { display: flex; gap: 10px; align-items: flex-start; background: var(--alto); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
 .recado .icone { color: var(--alerta); width: 20px; height: 20px; }
 
+.recado.atraso { background: #48291f; color: #f0b09f; }
+.recado.atraso .icone { color: inherit; }
+.recado > span { min-width: 0; overflow-wrap: anywhere; }
+.bloco.atrasadas { border: 1px solid #8a4a3b; }
+.tocavel, .soma-faturas { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.tocavel:active, .soma-faturas:active { background: var(--alto); }
+.tocavel .bloco-topo .icone, .soma-faturas > .icone { color: var(--suave); width: 20px; height: 20px; }
+.soma-faturas { display: flex; align-items: center; gap: 12px; background: var(--alto); border-radius: 10px; padding: 10px 12px; }
+.soma-faturas > .pilha { flex: 1; min-width: 0; gap: 4px; }
+.item[aria-current] { background: var(--alto); border-radius: 10px; }
+
 /* Listas */
 .itens { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -8px; }
 .item {
@@ -208,9 +219,12 @@ body:has(> .versao-nova) main { padding-bottom: calc(var(--rodape) + 110px); }
 .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .dobra summary { min-height: 44px; display: flex; align-items: center; color: var(--acao); cursor: pointer; font-size: .92rem; }
 .previsao { border-top: 1px solid var(--linha); margin-bottom: -6px; }
-.previsao summary { color: var(--texto); font-size: 1rem; justify-content: space-between; gap: 12px; list-style: none; }
+.previsao summary { color: var(--texto); font-size: 1rem; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; list-style: none; }
+.previsao summary span:first-child { flex: 1 1 130px; min-width: 0; }
 .previsao summary::-webkit-details-marker { display: none; }
 .previsao summary span:first-child::after { content: " ▾"; color: var(--suave); }
 .previsao[open] summary span:first-child::after { content: " ▴"; }
 .previsao summary .valor { font-size: 1.12rem; font-weight: 600; }
 .previsao .pilha { padding: 4px 0 10px; }
+.previsao .conta-linha > .texto-suave { flex: 0 1 auto; }
+.previsao .conta-linha > .valor { flex: none; }

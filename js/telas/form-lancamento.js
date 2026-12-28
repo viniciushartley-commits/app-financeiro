@@ -144,7 +144,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
       if (!c) { trocar(extras); return; }
       const automatica = faturaDaCompra(c, data.valor || estado.hoje);
       const meses = [...new Set([-1, 0, 1, 2].map((i) => somarMeses(automatica, i)).concat(s.fatura || automatica))].sort();
-      const fatura = seletor(meses.map((m) => ({ valor: m, rotulo: `${mesCurto(m)}${m === automatica ? ' (automática)' : ''}` })),
+      const fatura = seletor(meses.map((m) => ({ valor: m, rotulo: m === automatica ? `${mesCurto(m)} ✓` : mesCurto(m) })),
         s.fatura || automatica, (v) => { s.fatura = v; pintarResumo(); });
       const parcelas = seletor(intervalo(99).map((n) => ({ valor: n, rotulo: n === 1 ? 'À vista' : `${n}x` })), s.parcelas, (v) => {
         s.parcelas = Number(v);
@@ -176,7 +176,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
       const texto = ps[0] === ps[ps.length - 1] ? `${s.parcelas}x de ${formatar(ps[0])}`
         : `${ps.filter((x) => x === ps[0]).length}x de ${formatar(ps[0])} e ${ps.filter((x) => x !== ps[0]).length}x de ${formatar(ps[ps.length - 1])}`;
       const primeira = extras.fatura.value;
-      resumo.textContent = `${texto}, total ${formatar(ps.reduce((a, b) => a + b, 0))}. Entra nas faturas de ${mesCurto(primeira)} a ${mesCurto(somarMeses(primeira, s.parcelas - s.atual))}.`;
+      resumo.textContent = `${texto}, total ${formatar(ps.reduce((a, b) => a + b, 0))}. ${s.atual > 1 ? `Lança as ${s.parcelas - s.atual + 1} que faltam, nas` : 'Entra nas'} faturas de ${mesCurto(primeira)} a ${mesCurto(somarMeses(primeira, s.parcelas - s.atual))}.`;
     }
 
     data.aoMudar = () => { s.fatura = null; pintarExtras(); };

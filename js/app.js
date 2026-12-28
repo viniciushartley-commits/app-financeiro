@@ -10,11 +10,13 @@ import { abrirLancamento } from './telas/form-lancamento.js';
 import inicio from './telas/inicio.js';
 import lancamentos from './telas/lancamentos.js';
 import contas from './telas/contas.js';
+import cartoes from './telas/cartoes.js';
+import fatura from './telas/fatura.js';
 import categorias from './telas/categorias.js';
 import ajustes from './telas/ajustes.js';
 
-const ROTAS = { inicio, lancamentos, contas, categorias, ajustes };
-const BARRA = [['inicio', 'Início', 'casa'], ['lancamentos', 'Lançamentos', 'lista'], null, ['contas', 'Contas', 'conta'], ['ajustes', 'Ajustes', 'ajustes']];
+const ROTAS = { inicio, lancamentos, contas, cartoes, fatura, categorias, ajustes };
+const BARRA = [['inicio', 'Início', 'casa'], ['lancamentos', 'Lançamentos', 'lista'], null, ['cartoes', 'Cartões', 'cartao'], ['contas', 'Contas', 'conta']];
 
 const raiz = document.getElementById('app');
 let modo = null;      // o que está na tela: abrindo, entrar, nome, bloqueado ou app

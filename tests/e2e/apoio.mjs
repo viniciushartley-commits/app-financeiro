@@ -87,7 +87,7 @@ export async function aparelho(nome, viewport = { width: 412, height: 915 }, opc
     viewport, isMobile: true, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', acceptDownloads: true, reducedMotion: 'reduce', ...opcoes,
   });
   const p = await contexto.newPage();
-  p.setDefaultTimeout(12000);
+  p.setDefaultTimeout(7000);
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errosConsole.push({ nome, offline: Boolean(contexto.jaFicouSemInternet), texto: m.text(), url: m.location().url }); });
   p.on('pageerror', (e) => errosConsole.push({ nome, texto: `pageerror: ${e.stack || e.message}` }));
   p.on('requestfailed', () => {});
@@ -134,6 +134,7 @@ export async function lancar(p, { tipo, espaco, valor: v, categoria, origem, de,
   if (tipo) await f.getByRole('button', { name: tipo, exact: true }).click();
   if (espaco) await f.getByRole('button', { name: espaco, exact: true }).click();
   await digitar(f.getByLabel('Valor', { exact: true }), v);
+  if (categoria && !await f.getByRole('button', { name: categoria }).count()) await f.getByRole('button', { name: 'Ver todas' }).click();
   if (categoria) await f.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: categoria }).click();
   if (origem) await f.getByRole('button', { name: origem }).click();
   if (de) await f.getByLabel('Sai de').selectOption({ label: de });
@@ -169,6 +170,14 @@ export async function conferirTela(p, nome) {
       }
       if (texto && el.scrollWidth > el.clientWidth + 1 && el.clientWidth && getComputedStyle(el).overflow !== 'visible') r.push(`texto cortado: "${el.textContent.slice(0, 60)}"`);
       if (el.matches('button, a.botao, .barra a') && c.height < 34) r.push(`alvo pequeno (${Math.round(c.height)}px): "${el.textContent.slice(0, 40)}"`);
+    }
+    const lapis = document.createElement('canvas').getContext('2d');
+    for (const el of area.querySelectorAll('select')) {
+      if (!el.getClientRects().length) continue;
+      const e = getComputedStyle(el);
+      lapis.font = e.font;
+      const texto = el.selectedOptions[0]?.textContent || '';
+      if (lapis.measureText(texto).width > el.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight)) r.push(`seleção cortada: "${texto}"`);
     }
     return r;
   });

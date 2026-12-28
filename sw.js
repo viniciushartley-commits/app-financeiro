@@ -2,7 +2,7 @@
 // geradas por "npm run versao": qualquer mudança em um arquivo muda este script,
 // e é isso que faz o navegador perceber que há versão nova.
 /* gerado */
-const VERSAO = '79468627';
+const VERSAO = 'fa4e99b2';
 const ARQUIVOS = {
   "index.html": "6ePMxZg3Aj9NRIv6Ejhkv47P9iWEv6QCyTdK35duF7M=",
   "manifest.webmanifest": "6nTU4vJZXY1FnOHBR5fNzbq3UyaDYhMsWd60XHNe8mY=",
@@ -11,7 +11,7 @@ const ARQUIVOS = {
   "icons/icone-512.png": "/kg9+jMxkXxYXTf0QQ5h7AXw0vyaFcogVX56I+4lPFE=",
   "icons/icone.svg": "/rMrvdId/+LLseRynu1IQOEAzi7dosQlEFrA2hX2jbI=",
   "icons/mascara-512.png": "F6zTFvDuQ3WnKOnF3musZRaISuwxkKWxkX5YQylHRwo=",
-  "js/app.js": "W30DSSp1BSTCty6Oj3NVcFRn+JqVA9Xtr/g47FXotHU=",
+  "js/app.js": "cjD86G+fZDZ+RginUReFBzD5rqcJn8oM3v+YbFLHyJQ=",
   "js/config.js": "AMYij3ZgvAGHaHpde+z/pM0cUl74uJZRjVKQXWSKUk0=",
   "js/dados.js": "Ni7b+5S9rR4SWFBq5Amt1G8AWogv/uXwEIpAFNDuaWo=",
   "js/dominio/categorias.js": "lQQayZ5mjRP0zY7FbYtBxlBJtz4Gj1zLVrNWJE6lNnc=",
@@ -26,10 +26,12 @@ const ARQUIVOS = {
   "js/pwa.js": "5A+za3uiPzHXzG2DEVW0xKDuNNueNG0RXpZSzBL2bd8=",
   "js/sessao.js": "T5iEqIay9+2NxWiw1hCfHs4vSxmpZabFyvacmBR8g+o=",
   "js/telas/ajustes.js": "aT5jN/CL6LkT+Qyy6CFgZsixqEevSlLO25zkm42XjDU=",
+  "js/telas/cartoes.js": "7y8DplEqESKN9nSCghYJkAl8WScoyHzn541OK/WHi6Y=",
   "js/telas/categorias.js": "QksZYYzmzsMM5QL3OcvFERM1abcDN4hThLF/Cn1qBBI=",
   "js/telas/contas.js": "FN6xW6G/kmoeNweBFRi2pUWsIY9IHleT03hQrnqB+zU=",
   "js/telas/entrar.js": "9kvJf6uJvtxVKrolfpRVyGi6LjhM1x+SexHjYoc0RgM=",
-  "js/telas/form-lancamento.js": "E1RHR+UVONdTHFYAftuYRYt/LwJMNlWiZQIZ/P+KrkQ=",
+  "js/telas/fatura.js": "5LXqnZv9rMzw7gHIdw16hNkh3ZKYLUVMWZt6HMeF+8E=",
+  "js/telas/form-lancamento.js": "0TqgjVTaokreeKsWlYkWS3595STvFXVWKYgz9Fsz5+Y=",
   "js/telas/inicio.js": "AHJOmzTpwqXglKZ3rb2Uj74CShQ2IdA3DYeAGRFIqO0=",
   "js/telas/lancamentos.js": "sZeFAi/R5budiJmG+Utqle0rkLhbbK2SLgts9S+bhwQ=",
   "js/ui/componentes.js": "2nPf6IMFDFYpXNOqzaqicUoj/azPxP5gaU1Q/SGp2KU=",

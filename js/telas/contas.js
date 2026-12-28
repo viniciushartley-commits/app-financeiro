@@ -93,6 +93,8 @@ function abrirConta(c) {
 
 export default {
   titulo: 'Contas',
+  voltar: '#/inicio',
+  barra: 'inicio',
   espaco: true,
   montar(el) {
     return () => {

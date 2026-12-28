@@ -12,11 +12,13 @@ import lancamentos from './telas/lancamentos.js';
 import contas from './telas/contas.js';
 import cartoes from './telas/cartoes.js';
 import fatura from './telas/fatura.js';
+import fixos from './telas/fixos.js';
+import simulador from './telas/simulador.js';
 import categorias from './telas/categorias.js';
 import ajustes from './telas/ajustes.js';
 
-const ROTAS = { inicio, lancamentos, contas, cartoes, fatura, categorias, ajustes };
-const BARRA = [['inicio', 'Início', 'casa'], ['lancamentos', 'Lançamentos', 'lista'], null, ['cartoes', 'Cartões', 'cartao'], ['contas', 'Contas', 'conta']];
+const ROTAS = { inicio, lancamentos, contas, cartoes, fatura, fixos, simulador, categorias, ajustes };
+const BARRA = [['inicio', 'Início', 'casa'], ['lancamentos', 'Lançamentos', 'lista'], null, ['cartoes', 'Cartões', 'cartao'], ['fixos', 'Fixos', 'fixos']];
 
 const raiz = document.getElementById('app');
 let modo = null;      // o que está na tela: abrindo, entrar, nome, bloqueado ou app
@@ -70,8 +72,11 @@ function pintarRede() {
   const { rede } = partes;
   rede.hidden = estado.online && !falta;
   rede.classList.toggle('fora', !estado.online);
-  const texto = !estado.online ? (falta ? 'Sem internet · a enviar' : 'Sem internet') : 'Enviando…';
-  if (rede.textContent !== texto) trocar(rede, icone(estado.online ? 'nuvem' : 'alerta'), texto);
+  const texto = !estado.online ? (falta ? 'Sem internet · a enviar' : 'Sem internet') : 'Enviando alterações';
+  if (rede.title === texto) return;
+  rede.title = texto;
+  rede.setAttribute('aria-label', texto);
+  trocar(rede, icone(estado.online ? 'nuvem' : 'alerta'), !estado.online && texto);
 }
 
 // ---- Decide o que mostrar ----

@@ -23,7 +23,7 @@ export default {
       const total = saldoTotal(contas);
       const ultimos = [...doMes].sort((a, b) => (b.criadoEm?.toMillis?.() ?? 0) - (a.criadoEm?.toMillis?.() ?? 0)).slice(0, 5);
       trocar(el,
-        cartaoTela(null, null, h('div', {}, h('small', {}, 'Saldo total'), h('div', { class: 'destaque' }, dinheiro(total, total < 0 ? 'negativo' : ''))),
+        cartaoTela(null, null, h('div', { class: 'bloco-topo' }, h('small', {}, 'Saldo total'), ligacao('Ver contas', '#/contas')), h('div', {}, h('div', { class: 'destaque' }, dinheiro(total, total < 0 ? 'negativo' : ''))),
           h('div', { class: 'itens' }, contas.map((c) => linhaConta(c)))),
         cartaoTela(nomeMes(mes).replace(/^./, (x) => x.toUpperCase()), null, h('div', { class: 'dupla' },
           h('div', {}, h('small', {}, 'Receitas'), dinheiro(t.receita, 'entra')),

@@ -2,18 +2,18 @@
 // geradas por "npm run versao": qualquer mudança em um arquivo muda este script,
 // e é isso que faz o navegador perceber que há versão nova.
 /* gerado */
-const VERSAO = 'fa4e99b2';
+const VERSAO = 'd5200ea1';
 const ARQUIVOS = {
   "index.html": "6ePMxZg3Aj9NRIv6Ejhkv47P9iWEv6QCyTdK35duF7M=",
   "manifest.webmanifest": "6nTU4vJZXY1FnOHBR5fNzbq3UyaDYhMsWd60XHNe8mY=",
-  "css/app.css": "gzLGcXJqk9OAPsDatE0URquw2A9/QeDkNpX51ho+Xrg=",
+  "css/app.css": "HxNhpgzcO3Tq59P5gg8yW7mmF4ZVW7JJDOikvy3STfQ=",
   "icons/icone-192.png": "oBTjIOW5tLWI8lADLPfp4k/SgKBUverdUOHNWX5WM/U=",
   "icons/icone-512.png": "/kg9+jMxkXxYXTf0QQ5h7AXw0vyaFcogVX56I+4lPFE=",
   "icons/icone.svg": "/rMrvdId/+LLseRynu1IQOEAzi7dosQlEFrA2hX2jbI=",
   "icons/mascara-512.png": "F6zTFvDuQ3WnKOnF3musZRaISuwxkKWxkX5YQylHRwo=",
-  "js/app.js": "cjD86G+fZDZ+RginUReFBzD5rqcJn8oM3v+YbFLHyJQ=",
+  "js/app.js": "X4BqIqwwNqeoxi/F8MPkdcYnn0hGZPXDLeTGdcVsrB0=",
   "js/config.js": "AMYij3ZgvAGHaHpde+z/pM0cUl74uJZRjVKQXWSKUk0=",
-  "js/dados.js": "Ni7b+5S9rR4SWFBq5Amt1G8AWogv/uXwEIpAFNDuaWo=",
+  "js/dados.js": "X76ZyTVrgB+dlm1cNSZbJM1GfsV1byTPcrchecx6nNI=",
   "js/dominio/categorias.js": "lQQayZ5mjRP0zY7FbYtBxlBJtz4Gj1zLVrNWJE6lNnc=",
   "js/dominio/datas.js": "SuJ6JGXD3611PVoxV2zZjC5BMUBped/Zln4HI1sjEd8=",
   "js/dominio/dinheiro.js": "c3hYgRP785uDFxsYZu8FHcSznOBGkqnS/D+te8s+AgA=",
@@ -28,12 +28,14 @@ const ARQUIVOS = {
   "js/telas/ajustes.js": "aT5jN/CL6LkT+Qyy6CFgZsixqEevSlLO25zkm42XjDU=",
   "js/telas/cartoes.js": "7y8DplEqESKN9nSCghYJkAl8WScoyHzn541OK/WHi6Y=",
   "js/telas/categorias.js": "QksZYYzmzsMM5QL3OcvFERM1abcDN4hThLF/Cn1qBBI=",
-  "js/telas/contas.js": "FN6xW6G/kmoeNweBFRi2pUWsIY9IHleT03hQrnqB+zU=",
+  "js/telas/contas.js": "piiyfomXnnjRRIxu3zUbgYQ4IC+Cu99Pj090KegI5NM=",
   "js/telas/entrar.js": "9kvJf6uJvtxVKrolfpRVyGi6LjhM1x+SexHjYoc0RgM=",
   "js/telas/fatura.js": "5LXqnZv9rMzw7gHIdw16hNkh3ZKYLUVMWZt6HMeF+8E=",
+  "js/telas/fixos.js": "oG536x+zb/lIwYl0kY6C7vQuTxPkB5xa+zgXd4eYhgU=",
   "js/telas/form-lancamento.js": "0TqgjVTaokreeKsWlYkWS3595STvFXVWKYgz9Fsz5+Y=",
-  "js/telas/inicio.js": "AHJOmzTpwqXglKZ3rb2Uj74CShQ2IdA3DYeAGRFIqO0=",
+  "js/telas/inicio.js": "PZ+trXSNXyuQZD23wd2xZHDIPzK62yiWqCcGF3vNGwE=",
   "js/telas/lancamentos.js": "sZeFAi/R5budiJmG+Utqle0rkLhbbK2SLgts9S+bhwQ=",
+  "js/telas/simulador.js": "dtWGPFh1zqR4RgTlcGXdc0j3OyyZ57VfS3oJFCd2cqM=",
   "js/ui/componentes.js": "2nPf6IMFDFYpXNOqzaqicUoj/azPxP5gaU1Q/SGp2KU=",
   "js/ui/dom.js": "yP6yckbFTzhipxJaS/C1o74COtUHYLGD5AjYMj8jwPc=",
   "vendor/firebase.js": "t48TjdNvSkzxwW8VX4YEAjv2XN+0aDIGSITlMEcx7dk="

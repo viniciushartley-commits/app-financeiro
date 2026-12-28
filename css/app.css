@@ -45,7 +45,7 @@ small { color: var(--suave); font-size: .82rem; line-height: 1.35; }
   padding: calc(8px + env(safe-area-inset-top)) max(16px, calc(50% - 304px)) 10px;
 }
 .topo-linha { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.topo-linha h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topo-linha h1 { flex: 1; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
 .rede { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--suave); background: var(--alto); border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
 .rede.fora { color: var(--alerta); }
 .rede .icone { width: 16px; height: 16px; }
@@ -67,9 +67,10 @@ main { max-width: 640px; margin: 0 auto; padding: 14px 16px calc(var(--rodape) +
 .bloco-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; }
 .ligacao { color: var(--acao); font-size: .9rem; text-decoration: none; padding: 8px 0 8px 12px; margin: -8px 0; white-space: nowrap; background: none; border: 0; }
 .destaque { font-size: 2rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.15; }
+.destaque-menor { font-size: 1.3rem; font-weight: 650; }
 .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dupla > div { min-width: 0; display: grid; gap: 2px; }
-.dupla .valor { font-size: 1.12rem; font-weight: 600; }
+.dupla > div > .valor { font-size: 1.12rem; font-weight: 600; }
 .conta-linha { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .conta-linha > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .conta-linha.total { border-top: 1px solid var(--linha); padding-top: 8px; font-weight: 600; }
@@ -153,7 +154,7 @@ input.dinheiro.grande { font-size: 2.1rem; font-weight: 650; text-align: center;
 /* Painéis */
 dialog.folha {
   border: 0; padding: 0; color: inherit; background: var(--bloco); width: min(100%, 640px); max-width: none; max-height: 94dvh;
-  margin: auto auto 0; border-radius: 20px 20px 0 0; overflow: hidden auto; overscroll-behavior: contain;
+  margin: auto auto 0; border-radius: 20px 20px 0 0; overflow: hidden auto; overscroll-behavior: contain; scroll-padding: 64px 0 96px;
 }
 dialog.folha::backdrop { background: rgb(5 10 10 / .66); }
 .folha-topo { position: sticky; top: 0; z-index: 2; background: var(--bloco); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px 6px 18px; }

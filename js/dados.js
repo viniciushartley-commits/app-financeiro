@@ -2,7 +2,7 @@
 // do lançamento, para que gravações simultâneas se somem em vez de se sobrescrever.
 import {
   db, auth, doc, collection, writeBatch, runTransaction, increment, serverTimestamp, deleteField, FieldPath,
-  query, where, limit, getDocsFromServer,
+  query, where, limit, getDocsFromServer, getDocFromServer,
 } from './firebase.js';
 import { estado, emitir, achar } from './estado.js';
 import { mesDe } from './dominio/datas.js';
@@ -72,6 +72,13 @@ function completar(l) {
 }
 
 // ---- Lançamentos ----
+export async function buscarLancamento(id) {
+  if (!navigator.onLine) throw new Aviso('Precisa de internet para abrir este lançamento.');
+  const d = await getDocFromServer(ref('lancamentos', id));
+  if (!d.exists()) throw new Aviso('Este lançamento não existe mais.');
+  return { ...d.data(), id };
+}
+
 export function criarLancamentos(lista) {
   const lote = writeBatch(db);
   const prontos = lista.map(completar);
@@ -90,6 +97,7 @@ export async function editarLancamento(antigo, novo) {
   const gravar = (w, atual) => {
     aplicar(w, diferenca([atual], [completar({ ...atual, ...mudou })]));
     w.update(r, { ...mudou, ...alteracao() });
+    if (atual.fixoId && 'valor' in mudou) w.update(ref('fixos', atual.fixoId), new FieldPath('meses', atual.fixoMes, 'valor'), mudou.valor);
   };
   if (!navigator.onLine) {
     const lote = writeBatch(db);
@@ -225,11 +233,12 @@ export function pagarFatura({ lancId, cartao, faturaMes, conta, valor, data, pag
 }
 
 // ---- Fixos ----
-/** Muda campos de um mês do fixo: { valor }, { pulado }. null apaga o campo. */
-export function mudarMesDoFixo(fixo, mes, campos) {
+/** Muda campos de um mês do fixo: { valor }, { pulado }. null apaga o campo. `gerais` vale para o fixo todo. */
+export function mudarMesDoFixo(fixo, mes, campos, gerais = {}) {
   const lote = writeBatch(db);
   const args = Object.entries(campos)
-    .flatMap(([k, v]) => [new FieldPath('meses', mes, k), v === null ? deleteField() : v]);
+    .flatMap(([k, v]) => [new FieldPath('meses', mes, k), v === null ? deleteField() : v])
+    .concat(Object.entries(gerais).flat());
   lote.update(ref('fixos', fixo.id), 'alteradoPor', uid(), 'alteradoEm', serverTimestamp(), ...args);
   enviar(lote);
 }
@@ -257,7 +266,8 @@ function lancarFixo(fixoId, mes, montar, automatico = false) {
     });
     t.set(ref('lancamentos', id), { ...l, ...criacao(), ...(automatico ? { criadoPor: f.criadoPor } : {}) });
     aplicar(t, diferenca([], [l]));
-    t.update(rf, new FieldPath('meses', mes, 'lancId'), id, new FieldPath('meses', mes, 'pulado'), deleteField());
+    t.update(rf, new FieldPath('meses', mes, 'lancId'), id,
+      new FieldPath('meses', mes, 'valor'), l.valor, new FieldPath('meses', mes, 'pulado'), deleteField());
   });
 }
 

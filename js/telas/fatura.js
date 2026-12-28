@@ -2,7 +2,7 @@ import { h, trocar, icone } from '../ui/dom.js';
 import {
   abrirFolha, avisar, campo, campoDinheiro, cartaoTela, dinheiro, executar, vazio,
 } from '../ui/componentes.js';
-import { estado, achar, contasAtivas, gravarLocal, lerLocal, ouvirFatura } from '../estado.js';
+import { estado, achar, gravarLocal, lerLocal, ouvirFatura } from '../estado.js';
 import { Aviso, novoId, pagarFatura } from '../dados.js';
 import { dataCompleta, dataCurta, mesValido, nomeMes, somarMeses } from '../dominio/datas.js';
 import { formatar } from '../dominio/dinheiro.js';
@@ -20,9 +20,7 @@ export function abrirPagamento(c, mes) {
   const pagoVisto = f?.pago || 0;
   abrirFolha(`Pagar fatura ${c.nome}`, (fechar) => {
     const valor = campoDinheiro({ valor: falta, grande: true, rotulo: 'Valor do pagamento' });
-    const doMesmoEspaco = contasAtivas(c.espaco);
-    const contas = [...doMesmoEspaco, ...contasAtivas('tudo').filter((x) => !doMesmoEspaco.includes(x))];
-    const conta = escolhaOrigem('tudo', 'Pagar com a conta', lerLocal(`pagar.${c.id}`, null), { contas });
+    const conta = escolhaOrigem(c.espaco, 'Pagar com a conta', lerLocal(`pagar.${c.id}`, null));
     const data = escolhaData(estado.hoje, 'Data do pagamento');
     const botao = h('button', { class: 'botao primario' }, 'Pagar');
     return h('form', {

@@ -2,6 +2,7 @@
 import { mesDe, somarDias, somarMeses, dataNoMes } from './datas.js';
 import { periodoFatura, restanteFatura, situacaoFatura, idFatura } from './faturas.js';
 import { emAberto, previstosNaFatura } from './fixos.js';
+import { compartilhada, contaNoEspaco } from './lancamentos.js';
 
 const doEspaco = (x, espaco) => espaco === 'tudo' || x.espaco === espaco;
 
@@ -34,12 +35,18 @@ export function aVencer({ fixos, cartoes, faturas, hoje, espaco = 'tudo', dias =
  * Previsão de sobra no fim do mês: saldo de hoje, mais o que falta receber,
  * menos os fixos em conta que faltam pagar e as faturas que vencem até o fim do
  * mês (com os fixos que ainda vão entrar nelas). Atrasados de antes entram.
+ * `compartilhado` é a parte do saldo que também pertence ao outro espaço; em
+ * "tudo" cada conta entra uma vez só e essa parte é zero.
  */
 export function previsao({ contas, fixos, cartoes, faturas, hoje, espaco = 'tudo' }) {
   const mes = mesDe(hoje);
   const fimDoMes = dataNoMes(mes, 31);
-  const r = { saldo: 0, aReceber: 0, fixosAPagar: 0, faturas: 0 };
-  for (const c of contas) if (!c.arquivada && doEspaco(c, espaco)) r.saldo += c.saldo;
+  const r = { saldo: 0, compartilhado: 0, aReceber: 0, fixosAPagar: 0, faturas: 0 };
+  for (const c of contas) {
+    if (c.arquivada || !contaNoEspaco(c, espaco)) continue;
+    r.saldo += c.saldo;
+    if (espaco !== 'tudo' && compartilhada(c)) r.compartilhado += c.saldo;
+  }
   for (const f of fixos) {
     if (!doEspaco(f, espaco)) continue;
     for (const o of emAberto(f, mes, hoje)) {

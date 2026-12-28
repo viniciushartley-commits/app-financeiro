@@ -13,6 +13,7 @@ const naoNegativo = (v) => inteiro(v) && v >= 0;
 const positivo = (v) => inteiro(v) && v > 0;
 const dia = (v) => inteiro(v) && v >= 1 && v <= 31;
 const espaco = (v) => v === 'casa' || v === 'loja';
+const semLimite = (v) => v === null || v === undefined || v === '' || v === 0;
 const logico = (v) => typeof v === 'boolean';
 const um = (...lista) => (v) => lista.includes(v);
 const ou = (fn) => (v) => v === null || v === undefined || fn(v);
@@ -20,8 +21,8 @@ const idValido = (id) => id !== '' && id.length < 500 && !id.includes('/') && id
 
 const REGRAS = {
   usuarios: { nome },
-  contas: { nome, tipo: um('corrente', 'poupanca', 'dinheiro', 'digital'), cor: texto, espaco, saldoInicial: inteiro, saldo: inteiro, arquivada: logico },
-  cartoes: { nome, cor: texto, espaco, limite: positivo, fechamento: dia, vencimento: dia, arquivada: logico },
+  contas: { nome, tipo: um('corrente', 'poupanca', 'dinheiro', 'digital'), cor: texto, espaco: um('casa', 'loja', 'ambos'), saldoInicial: inteiro, saldo: inteiro, arquivada: logico },
+  cartoes: { nome, cor: texto, espaco, limite: (v) => semLimite(v) || positivo(v), fechamento: dia, vencimento: dia, arquivada: logico },
   categorias: { nome, icone: texto, espaco, tipo: um('receita', 'despesa'), arquivada: logico },
   fixos: { nome, espaco, tipo: um('receita', 'despesa'), dia, inicio: mesValido, fim: ou(mesValido), classe: ou(um('essencial', 'cortavel')), categoriaId: texto, contaId: ou(texto), cartaoId: ou(texto), cartaoDesde: ou(mesValido), parcelas: ou(positivo) },
   faturas: { cartaoId: texto, mes: mesValido, total: inteiro, pago: inteiro },
@@ -44,7 +45,7 @@ export function conferirBackup(dados) {
     for (const [id, d] of Object.entries(origem)) {
       exigir(idValido(id) && objeto(d), `item inválido em "${colecao}"`);
       for (const [campo, regra] of Object.entries(REGRAS[colecao])) exigir(regra(d[campo]), `campo "${campo}" inválido em "${colecao}"`);
-      c[colecao][id] = d;
+      c[colecao][id] = colecao === 'cartoes' && semLimite(d.limite) ? { ...d, limite: null } : d;
     }
   }
   const tem = (colecao, id) => typeof id === 'string' && Object.hasOwn(c[colecao], id);
@@ -85,7 +86,7 @@ export function gerarCsv(lancamentos, nomes) {
   const linhas = [...lancamentos].sort((a, b) => a.data.localeCompare(b.data)).map((l) => {
     const c = contagem(l);
     return [
-      ...[dataCompleta(l.data), TIPOS[l.tipo], l.obs, nomes.categorias[l.categoriaId], l.espaco === 'loja' ? 'Loja' : 'Casa', nomes.contas[l.contaId], nomes.contas[l.contaDestinoId],
+      ...[dataCompleta(l.data), TIPOS[l.tipo], l.obs, nomes.categorias[l.categoriaId], l.tipo === 'ajuste' && l.espacoDestino ? 'Casa e Loja' : l.espaco === 'loja' ? 'Loja' : 'Casa', nomes.contas[l.contaId], nomes.contas[l.contaDestinoId],
         nomes.cartoes[l.cartaoId], l.faturaMes ? mesCurto(l.faturaMes) : '', l.parcelas > 1 ? `${l.parcela} de ${l.parcelas}` : ''].map(celula),
       decimal(l.valor), decimal(c.receita), decimal(c.despesa), celula(nomes.usuarios[l.criadoPor]), celula(nomes.usuarios[l.alteradoPor]),
     ].join(';');

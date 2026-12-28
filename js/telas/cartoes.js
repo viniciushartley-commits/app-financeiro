@@ -7,7 +7,7 @@ import { Aviso, excluirSemHistorico, salvar } from '../dados.js';
 import { dataCurta, mesCurto, mesDe } from '../dominio/datas.js';
 import { formatar } from '../dominio/dinheiro.js';
 import {
-  faturaDaCompra, idFatura, limiteDisponivel, periodoFatura, restanteFatura, situacaoFatura,
+  faturaDaCompra, idFatura, limiteDisponivel, limiteUsado, periodoFatura, restanteFatura, situacaoFatura,
 } from '../dominio/faturas.js';
 import { previstosNaFatura } from '../dominio/fixos.js';
 import { faturasAtuais } from '../dominio/resumo.js';
@@ -42,7 +42,7 @@ export function formularioCartao(c = null) {
   abrirFolha(c ? 'Editar cartão' : 'Novo cartão', (fechar) => {
     const nome = h('input', { maxlength: '40', value: c?.nome || '', autocomplete: 'off', placeholder: 'Ex.: Cartão do banco' });
     const espaco = escolhaEspaco(c?.espaco || (estado.espaco === 'loja' ? 'loja' : 'casa'));
-    const limite = campoDinheiro({ valor: c?.limite || 0, rotulo: 'Limite' });
+    const limite = campoDinheiro({ valor: c?.limite || 0, rotulo: 'Limite', opcional: true });
     const dias = Array.from({ length: 31 }, (_, i) => ({ valor: i + 1, rotulo: `Dia ${i + 1}` }));
     const fechamento = seletor(dias, c?.fechamento || 1);
     const vencimento = seletor(dias, c?.vencimento || 10);
@@ -54,9 +54,8 @@ export function formularioCartao(c = null) {
         e.preventDefault();
         const ok = await executar(botao, () => {
           if (!nome.value.trim()) throw new Aviso('Dê um nome para o cartão.');
-          if (!limite.centavos) throw new Aviso('Digite o limite do cartão.');
           const campos = {
-            nome: nome.value.trim(), limite: limite.centavos, cor: cor.valor,
+            nome: nome.value.trim(), limite: limite.centavos || null, cor: cor.valor,
             fechamento: Number(fechamento.value), vencimento: Number(vencimento.value),
           };
           salvar('cartoes', c?.id, c ? campos : { ...campos, espaco: espaco.valor, arquivada: false });
@@ -64,7 +63,7 @@ export function formularioCartao(c = null) {
         if (ok) { fechar(); avisar('Cartão salvo.'); }
       },
     },
-    !c && espaco, campo('Nome', nome), campo('Limite', limite),
+    !c && espaco, campo('Nome', nome), campo('Limite (opcional)', limite, 'Em branco, o app não mostra limite nem disponível.'),
     h('div', { class: 'lado-a-lado' }, campo('Fecha no', fechamento), campo('Vence no', vencimento)),
     h('small', {}, c ? 'Mudar os dias vale para as próximas compras. As já lançadas ficam na fatura em que estão.'
       : 'Compra no dia do fechamento ou depois vai para a fatura seguinte. Em meses curtos, os dias 29, 30 e 31 viram o último dia.'),
@@ -81,7 +80,7 @@ export function opcoesCartao(c) {
           avisar('Há fixos ativos neste cartão. Troque o cartão deles ou encerre antes de arquivar.', 'erro');
           return;
         }
-        const usado = c.limite - limiteDisponivel(c, estado.faturas);
+        const usado = limiteUsado(c, estado.faturas);
         const texto = usado > 0 ? ` Ainda há ${formatar(usado)} em faturas a pagar, que somem dos avisos.` : '';
         if (!await confirmar('Arquivar cartão?', `Ele some das listas, mas o histórico continua.${texto}`, 'Arquivar', false)) return;
       }
@@ -94,7 +93,7 @@ export function opcoesCartao(c) {
       if (await executar(excluir, () => excluirSemHistorico('cartoes', c))) { fechar(); location.hash = '#/cartoes'; avisar('Cartão excluído.'); }
     } }, 'Excluir');
     return [
-      h('small', {}, `${NOME_ESPACO[c.espaco]} · fecha dia ${c.fechamento} · vence dia ${c.vencimento} · limite ${formatar(c.limite)}`),
+      h('small', {}, `${NOME_ESPACO[c.espaco]} · fecha dia ${c.fechamento} · vence dia ${c.vencimento}${c.limite ? ` · limite ${formatar(c.limite)}` : ''}`),
       h('div', { class: 'pilha' },
         h('button', { type: 'button', class: 'botao primario', onclick: () => { fechar(); formularioCartao(c); } }, 'Editar'),
         h('div', { class: 'lado-a-lado' }, arquivar, excluir)),
@@ -103,6 +102,7 @@ export function opcoesCartao(c) {
 }
 
 export function medidorLimite(c) {
+  if (!c.limite) return null;
   const livre = limiteDisponivel(c, estado.faturas);
   const usado = Math.max(0, Math.min(100, ((c.limite - livre) / c.limite) * 100));
   return h('div', { class: 'pilha' },
@@ -128,7 +128,7 @@ export default {
             medidorLimite(c),
             h('div', { class: 'itens' }, faturasAtuais(c, estado.faturas, estado.hoje, mesAberto(c)).map((m) => linhaFatura(c, m))))),
           h('button', { type: 'button', class: 'botao primario', onclick: () => formularioCartao() }, 'Novo cartão'),
-        ] : vazio('Nenhum cartão por aqui', 'Cadastre o cartão com o limite e os dias de fechamento e vencimento. As compras caem sozinhas na fatura certa.', 'Criar cartão', () => formularioCartao()),
+        ] : vazio('Nenhum cartão por aqui', 'Cadastre o cartão com os dias de fechamento e vencimento. As compras caem sozinhas na fatura certa.', 'Criar cartão', () => formularioCartao()),
         arquivados.length > 0 && cartaoTela('Arquivados', null, h('div', { class: 'itens' }, arquivados.map((c) => h('button', { type: 'button', class: 'item', onclick: () => opcoesCartao(c) },
           h('i', { class: 'ponto', cor: c.cor }), h('span', { class: 'item-texto' }, h('span', {}, c.nome)))))));
     };

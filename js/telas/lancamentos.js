@@ -28,7 +28,7 @@ export function descrever(l) {
   const categoria = cat?.nome || 'Sem categoria';
   return {
     titulo: l.obs || categoria, emoji: cat?.icone || '•', svg: cat ? null : 'lista',
-    onde: [l.tipo === 'estorno' && 'Estorno', l.obs && categoria, l.cartaoId ? nomeCartao(l.cartaoId) : nomeConta(l.contaId)].filter(Boolean).join(' · '),
+    onde: [estado.espaco === 'tudo' && NOME_ESPACO[l.espacoDestino ? 'ambos' : l.espaco], l.tipo === 'estorno' && 'Estorno', l.obs && categoria, l.cartaoId ? nomeCartao(l.cartaoId) : nomeConta(l.contaId)].filter(Boolean).join(' · '),
   };
 }
 
@@ -80,7 +80,7 @@ export function abrirDetalhe(l) {
           : l.contaId && linhaDado('Conta', nomeConta(l.contaId)),
         l.cartaoId && [linhaDado('Cartão', nomeCartao(l.cartaoId)), linhaDado('Fatura', nomeMes(l.faturaMes))],
         l.parcelas > 1 && linhaDado('Parcela', `${l.parcela} de ${l.parcelas}`),
-        l.tipo !== 'transferencia' && linhaDado('Espaço', NOME_ESPACO[l.espaco]),
+        l.tipo !== 'transferencia' && linhaDado('Espaço', NOME_ESPACO[l.espacoDestino ? 'ambos' : l.espaco]),
         l.fixoId && linhaDado('Origem', `Fixo de ${nomeMes(l.fixoMes)}`),
         l.obs && linhaDado('Observação', l.obs),
         linhaDado(l.automatico ? 'Lançado sozinho, fixo de' : 'Criado por', quando(l.criadoPor, l.criadoEm)),
@@ -145,7 +145,8 @@ export default {
 
     function pintarFiltros() {
       const cats = estado.categorias.filter((c) => doEspaco(c)).sort((a, b) => a.nome.localeCompare(b.nome));
-      const contas = [...estado.contas.map((c) => ({ ...c, chave: `c:${c.id}` })), ...estado.cartoes.map((c) => ({ ...c, chave: `k:${c.id}` }))].filter((c) => doEspaco(c));
+      // Qualquer conta pode ter lançamentos nos dois espaços; os cartões não.
+      const contas = [...estado.contas.map((c) => ({ ...c, chave: `c:${c.id}` })), ...estado.cartoes.filter((c) => doEspaco(c)).map((c) => ({ ...c, chave: `k:${c.id}` }))];
       // Ao trocar de espaço, um filtro que não existe mais na lista é desfeito.
       if (f.categoria && !cats.some((c) => c.id === f.categoria)) f.categoria = '';
       if (f.conta && !contas.some((c) => c.chave === f.conta)) f.conta = '';

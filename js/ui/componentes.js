@@ -76,11 +76,14 @@ export function campo(rotulo, controle, dica) {
 }
 
 /** Campo de dinheiro: digite só os números, os dois últimos são os centavos. */
-export function campoDinheiro({ valor = 0, negativo = false, grande = false, rotulo = 'Valor', aoMudar } = {}) {
+export function campoDinheiro({ valor = 0, negativo = false, opcional = false, grande = false, rotulo = 'Valor', aoMudar } = {}) {
   let centavos = Math.abs(valor);
   let sinal = valor < 0 ? -1 : 1;
   const el = h('input', { class: grande ? 'dinheiro grande' : 'dinheiro', inputmode: 'numeric', autocomplete: 'off', 'aria-label': rotulo });
-  const mostrar = () => { el.value = formatar(centavos * sinal); el.setSelectionRange(el.value.length, el.value.length); };
+  // Opcional: sem valor, o campo fica em branco em vez de mostrar R$ 0,00.
+  const escrito = (v) => (opcional && !v ? '' : formatar(v));
+  if (opcional) el.placeholder = 'Em branco';
+  const mostrar = () => { el.value = escrito(centavos * sinal); el.setSelectionRange(el.value.length, el.value.length); };
   el.addEventListener('input', (e) => {
     if (negativo && e.data === '-') sinal = -sinal;
     centavos = lerDigitos(el.value);
@@ -96,10 +99,10 @@ export function campoDinheiro({ valor = 0, negativo = false, grande = false, rot
   el.addEventListener('beforeinput', () => {
     if (el.value && el.selectionStart === 0 && el.selectionEnd === el.value.length) sinal = 1;
   });
-  el.value = formatar(valor);
+  el.value = escrito(valor);
   Object.defineProperty(el, 'centavos', {
     get: () => centavos * sinal || 0,
-    set: (v) => { centavos = Math.abs(v); sinal = v < 0 ? -1 : 1; el.value = formatar(v); },
+    set: (v) => { centavos = Math.abs(v); sinal = v < 0 ? -1 : 1; el.value = escrito(v); },
   });
   if (!negativo) return el;
   // O teclado numérico do celular não tem o sinal de menos, então há um botão.

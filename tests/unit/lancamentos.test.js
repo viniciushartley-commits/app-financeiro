@@ -56,3 +56,12 @@ test('gastos por categoria abatem estornos', () => {
   assert.deepEqual(porCategoria(base, 'casa'), [{ categoriaId: 'roupa', valor: 20000 }, { categoriaId: 'mercado', valor: 5000 }]);
   assert.deepEqual(porCategoria(base, 'loja'), []);
 });
+
+test('transferência e ajuste aparecem nos espaços certos com conta compartilhada', async () => {
+  const { espacosDasContas, noEspaco } = await import('../../js/dominio/lancamentos.js');
+  const [casa, loja, ambos] = ['casa', 'loja', 'ambos'].map((espaco) => ({ espaco }));
+  const onde = (de, para) => ['casa', 'loja'].filter((e) => noEspaco(espacosDasContas(de, para), e)).join();
+  assert.equal(onde(casa, casa), 'casa');
+  assert.equal(onde(loja, casa), 'casa,loja');
+  for (const [de, para] of [[ambos, casa], [casa, ambos], [ambos, loja], [loja, ambos], [ambos, ambos], [ambos]]) assert.equal(onde(de, para), 'casa,loja');
+});

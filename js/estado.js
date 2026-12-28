@@ -1,6 +1,7 @@
 // Estado do app em memória, alimentado pelos ouvintes em tempo real do Firestore.
 import { db, collection, query, where, onSnapshot } from './firebase.js';
 import { hoje, mesDe } from './dominio/datas.js';
+import { contaNoEspaco } from './dominio/lancamentos.js';
 
 export const estado = {
   usuario: null,
@@ -119,11 +120,17 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) conf
 // ---- Consultas prontas ----
 export const doEspaco = (x, e = estado.espaco) => e === 'tudo' || x.espaco === e;
 const porOrdem = (a, b) => (a.ordem ?? 1e15) - (b.ordem ?? 1e15) || a.nome.localeCompare(b.nome, 'pt-BR');
-export const contasAtivas = (e) => estado.contas.filter((c) => !c.arquivada && doEspaco(c, e)).sort(porOrdem);
+/** Contas que somam no saldo de um espaço (as compartilhadas entram nos dois). */
+export const contasAtivas = (e = estado.espaco) => estado.contas.filter((c) => !c.arquivada && contaNoEspaco(c, e)).sort(porOrdem);
+/** Contas para escolher: todas as ativas, com as do espaço na frente. */
+export const contasParaEscolher = (e) => {
+  const primeiro = contasAtivas(e);
+  return [...primeiro, ...contasAtivas('tudo').filter((c) => !primeiro.includes(c))];
+};
 export const cartoesAtivos = (e) => estado.cartoes.filter((c) => !c.arquivada && doEspaco(c, e)).sort(porOrdem);
 export const categoriasDe = (e, tipo) => estado.categorias
   .filter((c) => !c.arquivada && doEspaco(c, e) && (!tipo || c.tipo === tipo)).sort(porOrdem);
 export const achar = (colecao, id) => estado[colecao].find((x) => x.id === id);
 export const nomePessoa = (uid) => achar('usuarios', uid)?.nome || 'Alguém';
 export const lancamentosDoMes = (mes) => estado.meses.get(mes) || [];
-export const NOME_ESPACO = { casa: 'Casa', loja: 'Loja', tudo: 'Tudo' };
+export const NOME_ESPACO = { casa: 'Casa', loja: 'Loja', ambos: 'Casa e Loja', tudo: 'Tudo' };

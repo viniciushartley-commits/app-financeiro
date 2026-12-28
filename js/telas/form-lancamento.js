@@ -4,12 +4,13 @@ import {
   abrirFolha, avisar, campo, campoDinheiro, chave, escolha, executar, ligacao, seletor,
 } from '../ui/componentes.js';
 import {
-  estado, achar, cartoesAtivos, categoriasDe, contasAtivas, gravarLocal, lerLocal, NOME_ESPACO,
+  estado, achar, cartoesAtivos, categoriasDe, contasAtivas, contasParaEscolher, gravarLocal, lerLocal, NOME_ESPACO,
 } from '../estado.js';
 import { Aviso, criarLancamentos, editarLancamento, editarTodasParcelas, idParcela, novoId } from '../dados.js';
 import { dataCompleta, dataValida, mesCurto, somarDias, somarMeses } from '../dominio/datas.js';
 import { dividir, formatar } from '../dominio/dinheiro.js';
 import { faturaDaCompra, montarParcelas } from '../dominio/faturas.js';
+import { contaNoEspaco, espacosDasContas } from '../dominio/lancamentos.js';
 
 const intervalo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -40,10 +41,12 @@ export function escolhaCategoria(espaco, tipo, atual, aoEscolher) {
   return el;
 }
 
-/** Fichas com contas (c:id) e cartões (k:id) de um espaço. */
-export function escolhaOrigem(espaco, rotulo, atual, { cartoes = false, soCartoes = false, contas: listaContas, manter } = {}, aoEscolher) {
+/** Fichas com todas as contas ativas (c:id) e os cartões do espaço (k:id). */
+export function escolhaOrigem(espaco, rotulo, atual, { cartoes = false, soCartoes = false, manter } = {}, aoEscolher) {
   const opcoes = [];
-  if (!soCartoes) for (const c of listaContas || contasAtivas(espaco)) opcoes.push({ valor: `c:${c.id}`, rotulo: c.nome, cor: c.cor });
+  if (!soCartoes) for (const c of contasParaEscolher(espaco)) {
+    opcoes.push({ valor: `c:${c.id}`, rotulo: contaNoEspaco(c, espaco) ? c.nome : `${c.nome} (${NOME_ESPACO[c.espaco]})`, cor: c.cor });
+  }
   if (cartoes || soCartoes) for (const c of cartoesAtivos(espaco)) opcoes.push({ valor: `k:${c.id}`, rotulo: c.nome, icone: '💳' });
   // Ao editar, mantém visível a conta ou o cartão já arquivado.
   if (manter && !opcoes.some((o) => o.valor === manter)) {
@@ -108,7 +111,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
     function pintarMeio() {
       if (s.tipo === 'transferencia') {
         const contas = contasAtivas('tudo');
-        const opcoes = (lista) => ['casa', 'loja'].map((e) => ({
+        const opcoes = (lista) => ['ambos', 'casa', 'loja'].map((e) => ({
           grupo: NOME_ESPACO[e],
           opcoes: lista.filter((c) => c.espaco === e).map((c) => ({ valor: `c:${c.id}`, rotulo: `${c.nome} (${formatar(c.saldo)})` })),
         })).filter((g) => g.opcoes.length);
@@ -116,7 +119,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
           const c = id && achar('contas', id);
           if (c && !contas.includes(c)) contas.push(c);
         }
-        const de = contas.find((c) => `c:${c.id}` === s.origem) || contas.find((c) => c.espaco === s.espaco) || contas[0];
+        const de = contas.find((c) => `c:${c.id}` === s.origem) || contas.find((c) => contaNoEspaco(c, s.espaco)) || contas[0];
         const para = contas.find((c) => `c:${c.id}` === s.destino) || contas.find((c) => c !== de);
         const selDe = seletor(opcoes(contas), de && `c:${de.id}`, (v) => { s.origem = v; });
         const selPara = seletor(opcoes(contas), para && `c:${para.id}`, (v) => { s.destino = v; });
@@ -130,11 +133,16 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
       categoria = escolhaCategoria(s.espaco, s.tipo, s.categoriaId, (v) => { s.categoriaId = v; });
       const guardada = lerLocal(`origem.${s.espaco}.${s.tipo}`, null);
       conta = escolhaOrigem(s.espaco, s.tipo === 'receita' ? 'Entrou em' : 'Pago com', s.origem || guardada, {
-        cartoes: s.tipo === 'despesa', soCartoes: antigo?.tipo === 'estorno', manter: antigo && s.origem,
+        cartoes: s.tipo === 'despesa', soCartoes: antigo?.tipo === 'estorno',
+        manter: antigo && (s.origem?.startsWith('c:') || s.espaco === antigo.espaco) && s.origem,
       }, (v) => { s.origem = v; s.fatura = null; pintarExtras(); });
       trocar(meio,
-        estado.espaco === 'tudo' && !antigo && escolha([{ valor: 'casa', rotulo: 'Casa' }, { valor: 'loja', rotulo: 'Loja' }], s.espaco,
-          (v) => { Object.assign(s, { espaco: v, categoriaId: null, origem: null, fatura: null }); pintarMeio(); }, { rotulo: 'Espaço' }),
+        // O espaço é sempre da escolha da pessoa; parcela, estorno e fixo já têm o seu.
+        !ehParcela && !antigo?.fixoId && antigo?.tipo !== 'estorno' && escolha([{ valor: 'casa', rotulo: 'Casa' }, { valor: 'loja', rotulo: 'Loja' }], s.espaco,
+          (v) => {
+            Object.assign(s, { espaco: v, categoriaId: null, origem: s.origem?.startsWith('c:') ? s.origem : null, fatura: null });
+            pintarMeio();
+          }, { rotulo: 'Espaço' }),
         categoria, !ehParcela && conta);
       pintarExtras();
     }
@@ -194,8 +202,7 @@ export function abrirLancamento({ antigo = null, tipo = 'despesa', espaco, orige
         l.contaDestinoId = destino.valor?.slice(2);
         if (!l.contaId || !l.contaDestinoId) throw new Aviso('Crie pelo menos duas contas para transferir.');
         if (l.contaId === l.contaDestinoId) throw new Aviso('Escolha duas contas diferentes.');
-        l.espaco = achar('contas', l.contaId).espaco;
-        l.espacoDestino = achar('contas', l.contaDestinoId).espaco;
+        Object.assign(l, espacosDasContas(achar('contas', l.contaId), achar('contas', l.contaDestinoId)));
       } else {
         l.categoriaId = categoria.valor;
         if (!l.categoriaId) throw new Aviso('Escolha uma categoria.');

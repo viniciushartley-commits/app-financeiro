@@ -60,6 +60,23 @@ export function contagem(l) {
   return { receita: 0, despesa: 0 };
 }
 
+/** Conta usada pela Casa e pela Loja ao mesmo tempo. */
+export const compartilhada = (conta) => conta.espaco === 'ambos';
+
+/** O espaço da conta só decide em quais saldos ela aparece, nunca o espaço de um lançamento. */
+export const contaNoEspaco = (conta, espaco) => espaco === 'tudo' || compartilhada(conta) || conta.espaco === espaco;
+
+/**
+ * Espaços em que um ajuste ou uma transferência aparece. Não são receita nem
+ * despesa, então seguem as contas; com conta compartilhada, aparecem nos dois.
+ */
+export function espacosDasContas(de, para = de) {
+  const outro = (e) => (e === 'casa' ? 'loja' : 'casa');
+  if (compartilhada(de)) return { espaco: compartilhada(para) ? 'casa' : outro(para.espaco), espacoDestino: compartilhada(para) ? 'loja' : para.espaco };
+  if (compartilhada(para)) return { espaco: de.espaco, espacoDestino: outro(de.espaco) };
+  return { espaco: de.espaco, espacoDestino: para.espaco };
+}
+
 export const noEspaco = (item, espaco) =>
   espaco === 'tudo' || item.espaco === espaco || item.espacoDestino === espaco;
 

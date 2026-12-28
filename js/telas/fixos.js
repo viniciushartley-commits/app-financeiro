@@ -2,7 +2,7 @@ import { h, trocar, icone } from '../ui/dom.js';
 import {
   abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, dinheiro, escolha, executar, navegadorMes, seletor, vazio,
 } from '../ui/componentes.js';
-import { estado, achar, contasAtivas, doEspaco, lerLocal, NOME_ESPACO } from '../estado.js';
+import { estado, achar, doEspaco, lerLocal, NOME_ESPACO } from '../estado.js';
 import {
   Aviso, buscarLancamento, excluirFixo, mudarMesDoFixo, pagarFixo, salvar,
 } from '../dados.js';
@@ -39,9 +39,8 @@ export function pagarOuReceber(f, mes) {
   const verbo = f.tipo === 'receita' ? 'Receber' : 'Pagar';
   abrirFolha(`${verbo} ${f.nome}`, (fechar) => {
     const valor = campoDinheiro({ valor: valorEm(f, mes), grande: true });
-    const doMesmo = contasAtivas(f.espaco);
     const conta = escolhaOrigem(f.espaco, f.tipo === 'receita' ? 'Entrou em' : 'Pagar com a conta',
-      f.contaId ? `c:${f.contaId}` : lerLocal(`origem.${f.espaco}.${f.tipo}`, null), { contas: doMesmo });
+      f.contaId ? `c:${f.contaId}` : lerLocal(`origem.${f.espaco}.${f.tipo}`, null));
     const data = escolhaData(estado.hoje);
     const botao = h('button', { class: 'botao primario' }, verbo);
     return h('form', {
@@ -55,7 +54,7 @@ export function pagarOuReceber(f, mes) {
         });
         if (ok) { fechar(); avisar(f.tipo === 'receita' ? 'Recebimento registrado.' : 'Pagamento registrado.'); }
       },
-    }, h('p', { class: 'texto-suave' }, `Referente a ${nomeMes(mes)}, com vencimento em ${dataCompleta(dataEm(f, mes))}. Se o valor deste mês foi outro, corrija aqui.`),
+    }, h('p', { class: 'texto-suave' }, `${NOME_ESPACO[f.espaco]}, referente a ${nomeMes(mes)}, com vencimento em ${dataCompleta(dataEm(f, mes))}. Se o valor deste mês foi outro, corrija aqui.`),
     valor, conta, data, h('div', { class: 'fixo-embaixo' }, botao));
   });
 }
@@ -217,7 +216,7 @@ export function formularioFixo(f = null) {
     },
     !f && [
       escolha([{ valor: 'despesa', rotulo: 'Gasto' }, { valor: 'receita', rotulo: 'Receita' }], s.tipo, (v) => { Object.assign(s, { tipo: v, categoriaId: null, origem: null }); pintarMeio(); }, { rotulo: 'Tipo' }),
-      escolhaEspaco(s.espaco, (v) => { Object.assign(s, { espaco: v, categoriaId: null, origem: null }); pintarMeio(); })],
+      escolhaEspaco(s.espaco, (v) => { Object.assign(s, { espaco: v, categoriaId: null, origem: s.origem?.startsWith('c:') ? s.origem : null }); pintarMeio(); })],
     campo('Nome', nome),
     h('div', { class: f ? 'pilha' : 'lado-a-lado' }, !f && campo('Valor por mês', valor), campo('Dia', dia)),
     meio, fim, h('div', { class: 'fixo-embaixo' }, botao));

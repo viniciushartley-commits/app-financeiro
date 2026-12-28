@@ -37,13 +37,13 @@ export function situacaoFatura(cartao, mes, fatura, hoje) {
 
 export const restanteFatura = (f) => (f ? (f.total || 0) - (f.pago || 0) : 0);
 
-/** Limite livre: desconta tudo o que ainda não foi pago, inclusive parcelas futuras. */
-export function limiteDisponivel(cartao, faturas) {
-  const usado = faturas
-    .filter((f) => f.cartaoId === cartao.id)
-    .reduce((s, f) => s + restanteFatura(f), 0);
-  return cartao.limite - usado;
-}
+/** Tudo o que ainda não foi pago no cartão, inclusive parcelas futuras. */
+export const limiteUsado = (cartao, faturas) => faturas
+  .filter((f) => f.cartaoId === cartao.id)
+  .reduce((s, f) => s + restanteFatura(f), 0);
+
+/** Limite livre, ou null quando o cartão foi cadastrado sem limite. */
+export const limiteDisponivel = (cartao, faturas) => (cartao.limite ? cartao.limite - limiteUsado(cartao, faturas) : null);
 
 /**
  * Monta as parcelas de uma compra.

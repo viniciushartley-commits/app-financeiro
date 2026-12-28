@@ -100,7 +100,22 @@ test('previsão do fim do mês não conta fatura e compra em dobro', () => {
     ],
     faturas: [{ cartaoId: 'k', mes: '2027-01', total: 800, pago: 300 }, { cartaoId: 'k', mes: '2027-02', total: 9999, pago: 0 }],
   });
-  assert.deepEqual(r, { saldo: 5000, aReceber: 3000, fixosAPagar: 1000, faturas: 500, sobra: 6500 });
+  assert.deepEqual(r, { saldo: 5000, compartilhado: 0, aReceber: 3000, fixosAPagar: 1000, faturas: 500, sobra: 6500 });
+});
+
+test('previsão com conta compartilhada avisa por espaço e não conta duas vezes em tudo', () => {
+  const dados = {
+    hoje: '2027-01-15', cartoes: [], faturas: [],
+    contas: [{ id: 'a', espaco: 'ambos', saldo: 5000 }, { id: 'b', espaco: 'casa', saldo: 100 }, { id: 'c', espaco: 'loja', saldo: 7 }],
+    fixos: [
+      fixo({ inicio: '2027-01', dia: 25, valores: [{ desde: '2027-01', valor: 1000 }] }),
+      fixo({ id: 'l', espaco: 'loja', inicio: '2027-01', dia: 25, valores: [{ desde: '2027-01', valor: 300 }] }),
+    ],
+  };
+  const ver = (espaco) => { const r = previsao({ ...dados, espaco }); return [r.saldo, r.compartilhado, r.fixosAPagar, r.sobra]; };
+  assert.deepEqual(ver('casa'), [5100, 5000, 1000, 4100]);
+  assert.deepEqual(ver('loja'), [5007, 5000, 300, 4707]);
+  assert.deepEqual(ver('tudo'), [5107, 0, 1300, 3807]);
 });
 
 test('faturas do início: vencidas sem pagar e a aberta', () => {

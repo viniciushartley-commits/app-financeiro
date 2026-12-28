@@ -3,10 +3,11 @@ import { cartaoTela, dinheiro, ligacao, vazio } from '../ui/componentes.js';
 import { barrasCategoria } from '../ui/graficos.js';
 import { estado, cartoesAtivos, contasAtivas, lancamentosDoMes } from '../estado.js';
 import { dataCurta, dataFalada, mesDe, nomeMes } from '../dominio/datas.js';
+import { formatar } from '../dominio/dinheiro.js';
 import { noEspaco, totais } from '../dominio/lancamentos.js';
 import { aVencer, faturasAtuais, previsao } from '../dominio/resumo.js';
 import { linhaFatura, linkFatura, mesAberto } from './cartoes.js';
-import { formularioConta, linhaConta, saldoTotal } from './contas.js';
+import { formularioConta, linhaConta, notaCompartilhada, saldoTotal } from './contas.js';
 import { abrirFixo } from './fixos.js';
 import { abrirLancamento } from './form-lancamento.js';
 import { itensCategoria } from './graficos.js';
@@ -34,7 +35,7 @@ export default {
     return () => {
       const { hoje, espaco, fixos, faturas } = estado;
       const contas = contasAtivas();
-      if (!contas.length) {
+      if (!contasAtivas('tudo').length) {
         trocar(el, vazio('Comece por uma conta', 'Cadastre onde o dinheiro está hoje: banco, carteira ou dinheiro. Depois é só tocar no + para lançar.', 'Criar primeira conta', () => formularioConta()));
         return;
       }
@@ -51,7 +52,9 @@ export default {
       trocar(el,
         cartaoTela(null, null, h('div', { class: 'bloco-topo' }, h('small', {}, 'Saldo total'), ligacao('Ver contas', '#/contas')),
           h('div', { class: 'destaque' }, dinheiro(total, total < 0 ? 'negativo' : '')),
-          h('div', { class: 'itens' }, contas.map((c) => linhaConta(c)))),
+          notaCompartilhada(contas),
+          contas.length ? h('div', { class: 'itens' }, contas.map((c) => linhaConta(c)))
+            : h('p', { class: 'texto-suave' }, 'Nenhuma conta deste espaço. Se você usa a mesma conta para a Casa e a Loja, abra "Ver contas" e marque a conta como "Casa e Loja".')),
         (vencendo.length > 0 || fixos.length > 0) && cartaoTela('A vencer em 7 dias', ligacao('Ver fixos', '#/fixos'), vencendo.length
           ? h('div', { class: 'itens' }, vencendo.map(linhaVencimento)) : h('p', { class: 'texto-suave' }, 'Nada vence nos próximos dias e nada está atrasado.')),
         cartoes.length > 0 && cartaoTela('Faturas atuais', ligacao('Ver cartões', '#/cartoes'),
@@ -62,7 +65,8 @@ export default {
             h('div', {}, h('small', {}, 'Despesas'), dinheiro(t.despesa, 'sai'))),
           h('details', { class: 'dobra previsao', open: contaAberta, ontoggle: (e) => { contaAberta = e.target.open; } },
             h('summary', {}, h('span', {}, 'Sobra prevista no fim do mês'), dinheiro(p.sobra, p.sobra < 0 ? 'negativo' : '')),
-            h('div', { class: 'pilha' }, linha('Saldo de hoje', p.saldo), linha('Fixos a receber', p.aReceber, 'entra'), linha('Fixos a pagar', -p.fixosAPagar), linha('Faturas que vencem no mês', -p.faturas),
+            h('div', { class: 'pilha' }, linha('Saldo de hoje', p.saldo),
+              p.compartilhado !== 0 && h('small', {}, `${formatar(p.compartilhado)} desse saldo é de conta compartilhada. O que falta pagar e receber da ${espaco === 'casa' ? 'Loja' : 'Casa'} não entra aqui; para a conta completa, veja Tudo.`), linha('Fixos a receber', p.aReceber, 'entra'), linha('Fixos a pagar', -p.fixosAPagar), linha('Faturas que vencem no mês', -p.faturas),
               h('small', {}, 'Inclui o que está atrasado. Não adivinha gastos que você ainda não lançou.')))),
         cartaoTela('Gastos por categoria', null, categorias.length ? barrasCategoria(categorias) : h('p', { class: 'texto-suave' }, 'Os gastos do mês aparecem aqui.')),
         cartaoTela('Últimos lançamentos', ligacao('Ver todos', '#/lancamentos'), ultimos.length

@@ -6,7 +6,7 @@ import {
 } from './firebase.js';
 import { estado, emitir, achar } from './estado.js';
 import { mesDe } from './dominio/datas.js';
-import { diferenca } from './dominio/lancamentos.js';
+import { compartilhada, diferenca, espacosDasContas } from './dominio/lancamentos.js';
 import { idFatura, restanteFatura } from './dominio/faturas.js';
 import { idLancFixo, valorEm, vaiNoCartao, dataEm, aLancarNoCartao } from './dominio/fixos.js';
 import { faturaDaCompra } from './dominio/faturas.js';
@@ -191,7 +191,7 @@ export function ajustarSaldo(conta, saldoReal, obs) {
     if (!d.exists()) throw new Aviso('Esta conta não existe mais.');
     const valor = saldoReal - d.data().saldo;
     if (!valor) return;
-    const l = completar({ tipo: 'ajuste', valor, data: estado.hoje, contaId: conta.id, espaco: conta.espaco, obs });
+    const l = completar({ tipo: 'ajuste', valor, data: estado.hoje, contaId: conta.id, espaco: conta.espaco, ...(compartilhada(conta) ? espacosDasContas(conta) : {}), obs });
     t.set(ref('lancamentos', novoId()), { ...l, ...criacao() });
     aplicar(t, diferenca([], [l]));
   });
@@ -230,7 +230,7 @@ export function pagarFatura({ lancId, cartao, faturaMes, conta, valor, data, pag
     if (valor > restanteFatura(fatura)) throw new Aviso('O valor é maior do que falta pagar nesta fatura.');
     const novo = completar({
       tipo: 'pagamento', valor, data, contaId: conta.id, cartaoId: cartao.id, faturaMes,
-      espaco: conta.espaco, obs: '',
+      espaco: cartao.espaco, obs: '',
     });
     t.set(rl, { ...novo, ...criacao() });
     aplicar(t, diferenca([], [novo]));
@@ -250,7 +250,7 @@ export function mudarMesDoFixo(fixo, mes, campos, gerais = {}) {
 
 /** Paga (ou recebe) um fixo. O id fixo do lançamento e a transação impedem pagamento em dobro. */
 export function pagarFixo(fixo, mes, { valor, data, conta }) {
-  return lancarFixo(fixo.id, mes, () => ({ valor, data, contaId: conta.id, espaco: conta.espaco }));
+  return lancarFixo(fixo.id, mes, (f) => ({ valor, data, contaId: conta.id, espaco: f.espaco }));
 }
 
 function lancarFixo(fixoId, mes, montar, automatico = false) {
@@ -293,7 +293,7 @@ export async function lancarFixosDoCartao() {
         if (!cartao || !vaiNoCartao(f, o.mes) || f.meses?.[o.mes]?.pulado || (f.fim && o.mes > f.fim)) return null;
         const data = dataEm(f, o.mes);
         return {
-          valor: valorEm(f, o.mes), data, cartaoId: cartao.id, faturaMes: faturaDaCompra(cartao, data), espaco: cartao.espaco,
+          valor: valorEm(f, o.mes), data, cartaoId: cartao.id, faturaMes: faturaDaCompra(cartao, data), espaco: f.espaco,
         };
       }, true);
     } catch (e) {

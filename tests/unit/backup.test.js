@@ -43,3 +43,21 @@ test('CSV no formato brasileiro, sem fórmulas e sem quebrar colunas', () => {
   assert.ok(csv.startsWith('\uFEFFData;Tipo'));
   assert.equal(linha, `05/01/2027;Despesa;'=SOMA(A1);;Loja;"Banco; ""A""";;;;;1234,56;0,00;1234,56;Ana;`);
 });
+
+test('backup aceita limite vazio e conta compartilhada; backup antigo continua igual', () => {
+  assert.equal(conferirBackup(base()).cartoes.k.limite, 1000);
+  for (const vazio of [null, undefined, '', 0]) {
+    const b = base();
+    b.colecoes.cartoes.k.limite = vazio;
+    // Passa pelo JSON porque é assim que o arquivo chega: "undefined" vira campo ausente.
+    assert.equal(conferirBackup(JSON.parse(JSON.stringify(b))).cartoes.k.limite, null);
+  }
+  assert.throws(com((c) => { c.cartoes.k.limite = -1; }), /limite/);
+  assert.throws(com((c) => { c.cartoes.k.limite = 'mil'; }), /limite/);
+  const b = base();
+  b.colecoes.contas.a.espaco = 'ambos';
+  assert.equal(conferirBackup(b).contas.a.espaco, 'ambos');
+  // Só a conta pode ser dos dois espaços.
+  assert.throws(com((c) => { c.lancamentos.l1.espaco = 'ambos'; }), /espaco/);
+  assert.throws(com((c) => { c.fixos.f.espaco = 'ambos'; }), /espaco/);
+});

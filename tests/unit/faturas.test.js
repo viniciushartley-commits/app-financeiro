@@ -81,3 +81,8 @@ test('limite disponível desconta parcelas futuras e devolve o que foi pago', ()
   ];
   assert.equal(limiteDisponivel(vencDepois, f), 75000);
 });
+
+test('cartão sem limite não tem limite disponível', () => {
+  const f = [{ cartaoId: 'c1', mes: '2027-01', total: 5000, pago: 0 }];
+  for (const limite of [null, undefined, 0]) assert.equal(limiteDisponivel({ id: 'c1', limite }, f), null);
+});

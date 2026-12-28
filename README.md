@@ -37,6 +37,7 @@ Nos campos de valor, digite só os números: `2590` vira R$ 25,90.
 **Cartões**
 - O mês da fatura é o mês do **vencimento**. Compra no dia do fechamento ou depois vai para a seguinte. Dá para trocar a fatura na hora de lançar, porque o banco às vezes muda o fechamento.
 - Uma compra conta como despesa no mês da compra, e cada parcela no seu mês. O pagamento da fatura só tira dinheiro da conta.
+- O limite é opcional. Em branco, o app não mostra limite, medidor nem disponível.
 - O limite disponível desconta todas as parcelas futuras ainda não pagas.
 - Em pagamento parcial, o resto continua na mesma fatura. Juros e multa devem ser lançados como despesa.
 - "Só as parcelas futuras" exclui as que caem depois da fatura aberta hoje.
@@ -50,7 +51,12 @@ Nos campos de valor, digite só os números: `2590` vira R$ 25,90.
 
 **Previsão do mês:** saldo de hoje, mais fixos a receber, menos fixos a pagar, menos faturas que vencem até o fim do mês. Inclui atrasados.
 
-**Espaços:** cada lançamento pertence ao espaço da conta ou do cartão. Para pagar algo da Casa com dinheiro da Loja, transfira antes. A fatura pode ser paga com conta de qualquer espaço.
+**Espaços**
+- O espaço do lançamento é o que você escolhe na hora de lançar, ou o do fixo. Nunca é o da conta. Qualquer conta ativa serve para lançamentos, fixos e pagamentos dos dois espaços.
+- O espaço da conta só decide em qual saldo ela aparece. Se a mesma conta serve para os dois, abra a conta, toque em Editar e escolha **Casa e Loja**. O saldo dela aparece inteiro na Casa e na Loja, com aviso, e conta uma vez só em Tudo.
+- Na previsão de um espaço, o saldo da conta compartilhada entra inteiro, mas só entram os fixos e as faturas daquele espaço. A previsão completa é a de Tudo.
+- Cartões e categorias continuam sendo de um espaço só. Compra no cartão usa o espaço do cartão, e o pagamento da fatura também.
+- Transferência e ajuste de saldo não são receita nem despesa e não têm espaço para escolher: aparecem nos espaços das contas envolvidas.
 
 **Dois aparelhos ao mesmo tempo**
 - Saldos e totais de fatura mudam com `increment` no mesmo lote do lançamento.

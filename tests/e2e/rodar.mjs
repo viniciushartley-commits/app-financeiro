@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { criarUsuarios } from './apoio.mjs';
 
-const TODOS = ['basico', 'cartoes', 'fixos', 'resumo', 'dados'];
+const TODOS = ['basico', 'cartoes', 'fixos', 'resumo', 'dados', 'compartilhada'];
 const grupo = process.env.GRUPO;
 
 if (grupo) {

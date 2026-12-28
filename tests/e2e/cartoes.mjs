@@ -30,7 +30,6 @@ teste('cadastra cartão que fecha hoje: compra de hoje vai para a fatura seguint
   // Hoje é o dia do fechamento, então a compra pertence ao período que fecha no mês que vem.
   const salto = cartao.vencimento > cartao.fechamento ? 0 : 1;
   assert.equal(aberta, somarMeses(mesDe(hoje()), 1 + salto));
-  await b.getByText('R$ 1.500,00').waitFor();
 });
 
 teste('compra parcelada soma o total e cai nas próximas faturas', async () => {

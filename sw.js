@@ -2,16 +2,16 @@
 // geradas por "npm run versao": qualquer mudança em um arquivo muda este script,
 // e é isso que faz o navegador perceber que há versão nova.
 /* gerado */
-const VERSAO = 'd5200ea1';
+const VERSAO = 'a78c1b19';
 const ARQUIVOS = {
   "index.html": "6ePMxZg3Aj9NRIv6Ejhkv47P9iWEv6QCyTdK35duF7M=",
   "manifest.webmanifest": "6nTU4vJZXY1FnOHBR5fNzbq3UyaDYhMsWd60XHNe8mY=",
-  "css/app.css": "HxNhpgzcO3Tq59P5gg8yW7mmF4ZVW7JJDOikvy3STfQ=",
+  "css/app.css": "Y6bRuF6mqsC8DzrvAMjCSzKrrb6qIfjITolVIjJE/bY=",
   "icons/icone-192.png": "oBTjIOW5tLWI8lADLPfp4k/SgKBUverdUOHNWX5WM/U=",
   "icons/icone-512.png": "/kg9+jMxkXxYXTf0QQ5h7AXw0vyaFcogVX56I+4lPFE=",
   "icons/icone.svg": "/rMrvdId/+LLseRynu1IQOEAzi7dosQlEFrA2hX2jbI=",
   "icons/mascara-512.png": "F6zTFvDuQ3WnKOnF3musZRaISuwxkKWxkX5YQylHRwo=",
-  "js/app.js": "X4BqIqwwNqeoxi/F8MPkdcYnn0hGZPXDLeTGdcVsrB0=",
+  "js/app.js": "UjuosfVS42a5FEnameKCjnGFZlfsHvcUfYmjmcPUM68=",
   "js/config.js": "AMYij3ZgvAGHaHpde+z/pM0cUl74uJZRjVKQXWSKUk0=",
   "js/dados.js": "X76ZyTVrgB+dlm1cNSZbJM1GfsV1byTPcrchecx6nNI=",
   "js/dominio/categorias.js": "lQQayZ5mjRP0zY7FbYtBxlBJtz4Gj1zLVrNWJE6lNnc=",
@@ -33,11 +33,13 @@ const ARQUIVOS = {
   "js/telas/fatura.js": "5LXqnZv9rMzw7gHIdw16hNkh3ZKYLUVMWZt6HMeF+8E=",
   "js/telas/fixos.js": "oG536x+zb/lIwYl0kY6C7vQuTxPkB5xa+zgXd4eYhgU=",
   "js/telas/form-lancamento.js": "0TqgjVTaokreeKsWlYkWS3595STvFXVWKYgz9Fsz5+Y=",
-  "js/telas/inicio.js": "PZ+trXSNXyuQZD23wd2xZHDIPzK62yiWqCcGF3vNGwE=",
+  "js/telas/graficos.js": "F9Xqf/d00baZdBDd3f0UwuUFhV6qhu3XHu92JE+gbZI=",
+  "js/telas/inicio.js": "YSRUnaNC1T0fH8Y1O9CmMK5/X3NJYT88CPdzkb/c1WM=",
   "js/telas/lancamentos.js": "sZeFAi/R5budiJmG+Utqle0rkLhbbK2SLgts9S+bhwQ=",
   "js/telas/simulador.js": "dtWGPFh1zqR4RgTlcGXdc0j3OyyZ57VfS3oJFCd2cqM=",
   "js/ui/componentes.js": "2nPf6IMFDFYpXNOqzaqicUoj/azPxP5gaU1Q/SGp2KU=",
   "js/ui/dom.js": "yP6yckbFTzhipxJaS/C1o74COtUHYLGD5AjYMj8jwPc=",
+  "js/ui/graficos.js": "0RbQaV38Yq5IuWnReTtXvccmT0kjysG2loHhQvJeySk=",
   "vendor/firebase.js": "t48TjdNvSkzxwW8VX4YEAjv2XN+0aDIGSITlMEcx7dk="
 };
 /* fim */

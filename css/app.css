@@ -187,7 +187,7 @@ dialog.folha::backdrop { background: rgb(5 10 10 / .66); }
 
 /* Gráficos */
 .barras { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-.barra-cat { display: grid; gap: 5px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.barra-cat { color: inherit; text-decoration: none; min-height: 40px; display: grid; gap: 5px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
 .barra-cat .trilho { height: 10px; }
 .barra-cat .trilho i { display: block; height: 100%; min-width: 3px; background: #5b9bd5; border-radius: 0 4px 4px 0; }
 .colunas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 170px; align-items: stretch; border-bottom: 1px solid var(--linha); }
@@ -200,3 +200,10 @@ dialog.folha::backdrop { background: rgb(5 10 10 / .66); }
 .legenda { display: flex; gap: 16px; font-size: .85rem; color: var(--suave); }
 .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .dobra summary { min-height: 44px; display: flex; align-items: center; color: var(--acao); cursor: pointer; font-size: .92rem; }
+.previsao { border-top: 1px solid var(--linha); margin-bottom: -6px; }
+.previsao summary { color: var(--texto); font-size: 1rem; justify-content: space-between; gap: 12px; list-style: none; }
+.previsao summary::-webkit-details-marker { display: none; }
+.previsao summary span:first-child::after { content: " ▾"; color: var(--suave); }
+.previsao[open] summary span:first-child::after { content: " ▴"; }
+.previsao summary .valor { font-size: 1.12rem; font-weight: 600; }
+.previsao .pilha { padding: 4px 0 10px; }

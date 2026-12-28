@@ -1,33 +1,70 @@
-import { h, trocar } from '../ui/dom.js';
+import { h, trocar, icone } from '../ui/dom.js';
 import { cartaoTela, dinheiro, ligacao, vazio } from '../ui/componentes.js';
-import { estado, contasAtivas, lancamentosDoMes } from '../estado.js';
-import { mesDe, nomeMes } from '../dominio/datas.js';
+import { barrasCategoria } from '../ui/graficos.js';
+import { estado, cartoesAtivos, contasAtivas, lancamentosDoMes } from '../estado.js';
+import { dataCurta, dataFalada, mesDe, nomeMes } from '../dominio/datas.js';
 import { noEspaco, totais } from '../dominio/lancamentos.js';
+import { aVencer, faturasAtuais, previsao } from '../dominio/resumo.js';
+import { linhaFatura, linkFatura, mesAberto } from './cartoes.js';
 import { formularioConta, linhaConta, saldoTotal } from './contas.js';
+import { abrirFixo } from './fixos.js';
 import { abrirLancamento } from './form-lancamento.js';
+import { itensCategoria } from './graficos.js';
 import { linhaLancamento } from './lancamentos.js';
+
+const maiuscula = (t) => t.replace(/^./, (x) => x.toUpperCase());
+
+function linhaVencimento(v) {
+  const conteudo = [
+    h('span', { class: 'selo', 'aria-hidden': 'true' }, icone(v.tipo === 'fatura' ? 'cartao' : 'fixos')),
+    h('span', { class: 'item-texto' }, h('span', {}, v.nome),
+      h('small', {}, `${v.tipo === 'receita' ? 'A receber · ' : ''}${v.atrasado ? `Venceu em ${dataCurta(v.data)}` : dataFalada(v.data, estado.hoje)}`)),
+    h('span', { class: 'item-lado' }, dinheiro(v.valor, v.tipo === 'receita' ? 'entra' : ''),
+      v.atrasado && h('span', { class: 'etiqueta atrasado' }, v.tipo === 'fatura' ? 'Atrasada' : 'Atrasado')),
+  ];
+  return v.tipo === 'fatura' ? h('a', { class: 'item', href: linkFatura(v.cartao, v.mes) }, conteudo)
+    : h('button', { type: 'button', class: 'item', onclick: () => abrirFixo(v.fixo.id, v.mes) }, conteudo);
+}
 
 export default {
   titulo: 'Financeiro',
   espaco: true,
   montar(el) {
+    let contaAberta = false;
     return () => {
+      const { hoje, espaco, fixos, faturas } = estado;
       const contas = contasAtivas();
       if (!contas.length) {
         trocar(el, vazio('Comece por uma conta', 'Cadastre onde o dinheiro está hoje: banco, carteira ou dinheiro. Depois é só tocar no + para lançar.', 'Criar primeira conta', () => formularioConta()));
         return;
       }
-      const mes = mesDe(estado.hoje);
-      const doMes = lancamentosDoMes(mes).filter((l) => noEspaco(l, estado.espaco));
-      const t = totais(doMes, estado.espaco);
+      const mes = mesDe(hoje);
+      const cartoes = cartoesAtivos();
+      const doMes = lancamentosDoMes(mes).filter((l) => noEspaco(l, espaco));
+      const t = totais(doMes, espaco);
       const total = saldoTotal(contas);
-      const ultimos = [...doMes].sort((a, b) => (b.criadoEm?.toMillis?.() ?? 0) - (a.criadoEm?.toMillis?.() ?? 0)).slice(0, 5);
+      const vencendo = aVencer({ fixos, cartoes, faturas, hoje, espaco });
+      const p = previsao({ contas, fixos, cartoes, faturas, hoje, espaco });
+      const categorias = itensCategoria(doMes, mes, 6);
+      const ultimos = [...doMes].sort((a, b) => (b.criadoEm?.toMillis?.() ?? 0) - (a.criadoEm?.toMillis?.() ?? 0)).slice(0, 4);
+      const linha = (rotulo, v, classe) => h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, rotulo), dinheiro(v, classe));
       trocar(el,
-        cartaoTela(null, null, h('div', { class: 'bloco-topo' }, h('small', {}, 'Saldo total'), ligacao('Ver contas', '#/contas')), h('div', {}, h('div', { class: 'destaque' }, dinheiro(total, total < 0 ? 'negativo' : ''))),
+        cartaoTela(null, null, h('div', { class: 'bloco-topo' }, h('small', {}, 'Saldo total'), ligacao('Ver contas', '#/contas')),
+          h('div', { class: 'destaque' }, dinheiro(total, total < 0 ? 'negativo' : '')),
           h('div', { class: 'itens' }, contas.map((c) => linhaConta(c)))),
-        cartaoTela(nomeMes(mes).replace(/^./, (x) => x.toUpperCase()), null, h('div', { class: 'dupla' },
-          h('div', {}, h('small', {}, 'Receitas'), dinheiro(t.receita, 'entra')),
-          h('div', {}, h('small', {}, 'Despesas'), dinheiro(t.despesa, 'sai')))),
+        (vencendo.length > 0 || fixos.length > 0) && cartaoTela('A vencer em 7 dias', ligacao('Ver fixos', '#/fixos'), vencendo.length
+          ? h('div', { class: 'itens' }, vencendo.map(linhaVencimento)) : h('p', { class: 'texto-suave' }, 'Nada vence nos próximos dias e nada está atrasado.')),
+        cartoes.length > 0 && cartaoTela('Faturas atuais', ligacao('Ver cartões', '#/cartoes'),
+          h('div', { class: 'itens' }, cartoes.flatMap((c) => faturasAtuais(c, faturas, hoje, mesAberto(c)).map((m) => linhaFatura(c, m, true))))),
+        cartaoTela(maiuscula(nomeMes(mes)), ligacao('Gráficos', '#/graficos'),
+          h('div', { class: 'dupla' },
+            h('div', {}, h('small', {}, 'Receitas'), dinheiro(t.receita, 'entra')),
+            h('div', {}, h('small', {}, 'Despesas'), dinheiro(t.despesa, 'sai'))),
+          h('details', { class: 'dobra previsao', open: contaAberta, ontoggle: (e) => { contaAberta = e.target.open; } },
+            h('summary', {}, h('span', {}, 'Sobra prevista no fim do mês'), dinheiro(p.sobra, p.sobra < 0 ? 'negativo' : '')),
+            h('div', { class: 'pilha' }, linha('Saldo de hoje', p.saldo), linha('Fixos a receber', p.aReceber, 'entra'), linha('Fixos a pagar', -p.fixosAPagar), linha('Faturas que vencem no mês', -p.faturas),
+              h('small', {}, 'Inclui o que está atrasado. Não adivinha gastos que você ainda não lançou.')))),
+        cartaoTela('Gastos por categoria', null, categorias.length ? barrasCategoria(categorias) : h('p', { class: 'texto-suave' }, 'Os gastos do mês aparecem aqui.')),
         cartaoTela('Últimos lançamentos', ligacao('Ver todos', '#/lancamentos'), ultimos.length
           ? h('div', { class: 'itens' }, ultimos.map(linhaLancamento))
           : vazio('Nada lançado neste mês', 'Toque no + para registrar o primeiro gasto ou receita.', 'Novo lançamento', () => abrirLancamento())));

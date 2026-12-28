@@ -63,6 +63,7 @@ export async function ate(fn, texto, limite = 15000) {
 }
 
 export const errosConsole = [];
+export const pedidosDeFora = [];
 let navegador; let servidor;
 export async function abrirTudo(raiz = process.cwd()) {
   servidor = await servir(raiz, PORTA);
@@ -77,7 +78,7 @@ export async function casalPronto() {
   await ate(async () => (await ler('categorias')).length === 32, 'categorias iniciais');
   await criarConta(a, { nome: 'Banco Casa', espaco: 'Casa', saldo: '100000' });
   await criarConta(a, { nome: 'Caixa Loja', espaco: 'Loja', saldo: '50000' });
-  await b.getByText('R$ 1.500,00').waitFor();
+  await b.locator('.destaque').getByText(/R\$\s1\.500,00/).waitFor();
   return { a, b };
 }
 export async function fecharTudo() { await navegador?.close(); servidor?.close(); }
@@ -90,7 +91,9 @@ export async function aparelho(nome, viewport = { width: 412, height: 915 }, opc
   p.setDefaultTimeout(7000);
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errosConsole.push({ nome, offline: Boolean(contexto.jaFicouSemInternet), texto: m.text(), url: m.location().url }); });
   p.on('pageerror', (e) => errosConsole.push({ nome, texto: `pageerror: ${e.stack || e.message}` }));
-  p.on('requestfailed', () => {});
+  // O SDK só procura esta imagem do Google para testar a conexão quando a internet cai.
+  await contexto.route(/www\.google\.com/, (r) => r.abort());
+  contexto.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1') && !/^(data|blob):|cleardot\.gif/.test(r.url())) pedidosDeFora.push(r.url()); });
   await p.goto(URL_APP);
   return p;
 }
@@ -191,12 +194,15 @@ export function semErrosNoConsole() {
   // Falhas de rede são esperadas só quando o teste desliga a internet, e a recusa
   // de leitura só no login intruso; a senha errada gera um 400 proposital. Quando os
   // dois mexem no mesmo item, o SDK registra a disputa da transação e tenta de novo.
-  const graves = errosConsole.filter((e) => !(e.nome === 'X' && /permission-denied|insufficient permissions/i.test(e.texto))
+  const graves = errosConsole.filter((e) => !/cleardot\.gif/.test(e.url || '')
+    && !(e.nome === 'X' && /permission-denied|insufficient permissions/i.test(e.texto))
     && !(/status of 400/.test(e.texto) && /signInWithPassword/.test(e.url))
     && !(/status of 400/.test(e.texto) && /documents:commit/.test(e.url))
     && !/RPC 'Commit'.*"code":"(failed-precondition|aborted)"/.test(e.texto)
     && !(e.offline && /ERR_INTERNET_DISCONNECTED|ERR_NETWORK|Could not reach Cloud Firestore|transport errored/.test(e.texto)));
   assert.deepEqual(graves, []);
+  // Nenhum teste pode falar com o projeto real nem com outro site.
+  assert.deepEqual(pedidosDeFora, []);
 }
 
 const lista = [];

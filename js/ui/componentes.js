@@ -91,7 +91,7 @@ export function campoDinheiro({ valor = 0, negativo = false, grande = false, rot
   // Ao tocar no campo tudo fica selecionado: digitar substitui o valor antigo.
   el.addEventListener('focus', () => {
     const antes = el.value;
-    setTimeout(() => { if (document.activeElement === el && el.value === antes) el.select(); });
+    setTimeout(() => { if (document.activeElement === el && el.value === antes && centavos) el.select(); });
   });
   el.addEventListener('beforeinput', () => {
     if (el.value && el.selectionStart === 0 && el.selectionEnd === el.value.length) sinal = 1;

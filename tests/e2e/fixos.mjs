@@ -101,6 +101,7 @@ teste('excluir o pagamento devolve o fixo para pendente', async () => {
   await ate(async () => await saldo('Banco Casa') === antes + 300000, 'receita no saldo');
   await a.getByRole('button', { name: /Salário.*Recebido/s }).click();
   await folha(a).getByRole('button', { name: 'Ver lançamento' }).click();
+  await folha(a).getByText('Criado por').waitFor();
   await folha(a).getByRole('button', { name: 'Excluir' }).click();
   await a.getByText('volta a ficar pendente').waitFor();
   await folha(a).getByRole('button', { name: 'Excluir' }).click();

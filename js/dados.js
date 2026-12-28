@@ -127,11 +127,16 @@ async function lerParcelas(t, l) {
 }
 export const idParcela = (grupoId, n) => `${grupoId}_${n}`;
 
+export function fixoNoCartao(l) {
+  const f = achar('fixos', l.fixoId);
+  return f ? vaiNoCartao(f, l.fixoMes) : Boolean(l.cartaoId);
+}
+
 function desfazerFixo(w, l) {
   if (!l.fixoId) return;
   const campo = (nome) => new FieldPath('meses', l.fixoMes, nome);
   // No cartão o fixo entraria sozinho de novo, então o mês fica dispensado.
-  if (l.cartaoId) w.update(ref('fixos', l.fixoId), campo('lancId'), deleteField(), campo('pulado'), true);
+  if (fixoNoCartao(l)) w.update(ref('fixos', l.fixoId), campo('lancId'), deleteField(), campo('pulado'), true);
   else w.update(ref('fixos', l.fixoId), campo('lancId'), deleteField());
 }
 
@@ -275,7 +280,7 @@ let lancando = false;
 const falhou = new Set();
 /** Coloca nas faturas os fixos de cartão cuja data já chegou. Pode rodar nos dois aparelhos. */
 export async function lancarFixosDoCartao() {
-  if (lancando || !navigator.onLine || !estado.servidor.has('fixos') || !estado.servidor.has('cartoes')) return;
+  if (lancando || estado.importando || !navigator.onLine || !estado.servidor.has('fixos') || !estado.servidor.has('cartoes')) return;
   const lista = aLancarNoCartao(estado.fixos, estado.hoje).filter((o) => !falhou.has(idLancFixo(o.fixo.id, o.mes)));
   if (!lista.length) return;
   lancando = true;

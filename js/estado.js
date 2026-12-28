@@ -12,6 +12,7 @@ export const estado = {
   servidor: new Set(),     // coleções já confirmadas pelo servidor
   pendentes: new Set(),    // coleções com gravação local ainda não enviada
   enviando: 0,             // lotes aguardando confirmação do servidor
+  importando: false,
   online: navigator.onLine,
   erro: null,
 };

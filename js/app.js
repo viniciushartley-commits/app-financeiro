@@ -84,6 +84,16 @@ function pintarRede() {
 let semeando = false;
 function decidir() {
   let novo;
+  if (estado.erro && estado.erro !== 'sem-acesso') {
+    const texto = traduzirErro({ code: estado.erro });
+    estado.erro = null;
+    if (modo === 'app') avisar(texto, 'erro');
+    else {
+      modo = 'erro';
+      trocar(raiz, h('div', { class: 'carregando' }, h('p', {}, texto), h('button', { type: 'button', class: 'botao primario', onclick: () => location.reload() }, 'Tentar de novo')));
+    }
+  }
+  if (modo === 'erro') return;
   if (!estado.usuario) novo = 'entrar';
   else if (estado.erro === 'sem-acesso') novo = 'bloqueado';
   else if (modo === 'app') novo = 'app';

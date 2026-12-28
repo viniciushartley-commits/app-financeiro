@@ -5,9 +5,9 @@ import {
 import {
   estado, achar, doEspaco, lancamentosDoMes, nomePessoa, NOME_ESPACO, ouvirMes, paraObjeto,
 } from '../estado.js';
-import { excluirLancamento, excluirParcelas } from '../dados.js';
+import { excluirLancamento, excluirParcelas, fixoNoCartao } from '../dados.js';
 import { db, collection, getDocs, query, where } from '../firebase.js';
-import { dataCompleta, dataFalada, diferencaMeses, instante, mesCurto, mesDe, nomeMes, somarMeses } from '../dominio/datas.js';
+import { dataCompleta, dataFalada, diferencaMeses, instante, mesCurto, mesDe, mesValido, nomeMes, somarMeses } from '../dominio/datas.js';
 import { formatar } from '../dominio/dinheiro.js';
 import { faturaDaCompra } from '../dominio/faturas.js';
 import { noEspaco, totais } from '../dominio/lancamentos.js';
@@ -110,12 +110,12 @@ async function comoExcluir(l, cartao) {
   const extra = {
     pagamento: 'O valor volta para a conta e a fatura fica em aberto de novo.',
     transferencia: 'O valor volta para a conta de origem.',
-  }[l.tipo] || (l.fixoId ? (l.cartaoId ? 'O fixo fica dispensado neste mês.' : 'O fixo volta a ficar pendente neste mês.') : 'O saldo ou a fatura é corrigido na hora.');
+  }[l.tipo] || (l.fixoId ? (fixoNoCartao(l) ? 'O fixo fica dispensado neste mês.' : 'O fixo volta a ficar pendente neste mês.') : 'O saldo ou a fatura é corrigido na hora.');
   return await confirmar('Excluir lançamento?', `${descrever(l).titulo}, ${formatar(Math.abs(l.valor))}. ${extra}`, 'Excluir') ? () => excluirLancamento(l) : null;
 }
 
-// Filtros ficam na memória enquanto o app está aberto.
-const f = { mes: null, busca: '', categoria: '', conta: '', pessoa: '', ano: null };
+// A tela sempre abre no mês atual e sem filtros, ou com o que veio no endereço.
+const f = {};
 
 const simples = (t) => (t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -123,10 +123,10 @@ export default {
   titulo: 'Lançamentos',
   espaco: true,
   montar(el, params) {
-    if (params.get('mes')) Object.assign(f, { mes: params.get('mes'), ano: null });
-    if (params.get('categoria')) f.categoria = params.get('categoria');
-    if (params.get('conta')) f.conta = params.get('conta');
-    f.mes ||= mesDe(estado.hoje);
+    Object.assign(f, {
+      mes: mesValido(params.get('mes')) ? params.get('mes') : mesDe(estado.hoje),
+      categoria: params.get('categoria') || '', conta: params.get('conta') || '', busca: '', pessoa: '', ano: null,
+    });
     const topo = h('div', {});
     const filtros = h('div', { class: 'pilha' });
     const resultado = h('div', { class: 'pilha' });
@@ -146,6 +146,9 @@ export default {
     function pintarFiltros() {
       const cats = estado.categorias.filter((c) => doEspaco(c)).sort((a, b) => a.nome.localeCompare(b.nome));
       const contas = [...estado.contas.map((c) => ({ ...c, chave: `c:${c.id}` })), ...estado.cartoes.map((c) => ({ ...c, chave: `k:${c.id}` }))].filter((c) => doEspaco(c));
+      // Ao trocar de espaço, um filtro que não existe mais na lista é desfeito.
+      if (f.categoria && !cats.some((c) => c.id === f.categoria)) f.categoria = '';
+      if (f.conta && !contas.some((c) => c.chave === f.conta)) f.conta = '';
       const novo = JSON.stringify([aberto, f.categoria, f.conta, f.pessoa, cats.map((c) => c.nome), contas.map((c) => c.nome), estado.usuarios.map((u) => u.nome)]);
       if (novo === assinatura) return;
       assinatura = novo;

@@ -17,7 +17,7 @@ export function servir(raiz, porta) {
     const rel = normalize(caminho.slice(BASE.length) || 'index.html');
     if (rel.startsWith('..')) { res.writeHead(403).end(); return; }
     try {
-      const dados = await readFile(join(raiz, rel));
+      const dados = await readFile(join(typeof raiz === 'function' ? raiz() : raiz, rel));
       res.writeHead(200, { 'content-type': TIPOS[extname(rel)] || 'application/octet-stream', 'cache-control': 'max-age=600' }).end(dados);
     } catch { res.writeHead(404).end('não encontrado'); }
   });

@@ -208,4 +208,23 @@ teste('usuário não autorizado é bloqueado', async () => {
   await x.context().close();
 });
 
+teste('o navegador considera o app instalável', async () => {
+  const cdp = await g.a.context().newCDPSession(g.a);
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+  // Janelas de teste são anônimas, e só isso impede a instalação aqui.
+  assert.deepEqual(installabilityErrors.map((e) => e.errorId).filter((e) => e !== 'in-incognito'), []);
+  const { errors, data } = await cdp.send('Page.getAppManifest');
+  assert.deepEqual(errors, []);
+  assert.equal(JSON.parse(data).lang, 'pt-BR');
+  assert.equal(await g.a.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow, noarchive');
+});
+
+teste('trocar de espaço desfaz filtro que não existe nele', async () => {
+  await ir(g.a, 'lancamentos?categoria=casa_despesa_1');
+  await g.a.getByRole('button', { name: 'Filtros (1)' }).waitFor();
+  await g.a.getByRole('button', { name: 'Loja', exact: true }).click();
+  await g.a.getByRole('button', { name: 'Filtros', exact: true }).waitFor();
+  await g.a.locator('main .item', { hasText: 'Vendas' }).waitFor();
+});
+
 teste('console sem erros inesperados', semErrosNoConsole);

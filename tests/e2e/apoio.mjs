@@ -65,8 +65,11 @@ export async function ate(fn, texto, limite = 15000) {
 export const errosConsole = [];
 export const pedidosDeFora = [];
 let navegador; let servidor;
-export async function abrirTudo(raiz = process.cwd()) {
-  servidor = await servir(raiz, PORTA);
+let raiz = process.cwd();
+/** Passa a servir outra pasta, para simular a publicação de uma versão nova. */
+export const trocarRaiz = (r) => { raiz = r; };
+export async function abrirTudo() {
+  servidor = await servir(() => raiz, PORTA);
   navegador = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 }
 /** Dois aparelhos já conectados, com uma conta em cada espaço. */
@@ -173,6 +176,19 @@ export async function conferirTela(p, nome) {
       }
       if (texto && el.scrollWidth > el.clientWidth + 1 && el.clientWidth && getComputedStyle(el).overflow !== 'visible') r.push(`texto cortado: "${el.textContent.slice(0, 60)}"`);
       if (el.matches('button, a.botao, .barra a') && c.height < 34) r.push(`alvo pequeno (${Math.round(c.height)}px): "${el.textContent.slice(0, 40)}"`);
+    }
+    // Vizinhos na mesma linha não podem ficar um por cima do outro.
+    for (const linha of area.querySelectorAll('.conta-linha, .item, .bloco-topo, .topo-linha, .chave, .nav-mes')) {
+      if (!linha.getClientRects().length) continue;
+      const caixas = [...linha.children].filter((x) => x.getClientRects().length && getComputedStyle(x).position !== 'absolute').map((x) => {
+        const f = document.createRange();
+        f.selectNodeContents(x);
+        return x.childNodes.length ? f.getBoundingClientRect() : x.getBoundingClientRect();
+      });
+      for (let i = 0; i < caixas.length; i++) for (let j = i + 1; j < caixas.length; j++) {
+        const [m, n] = [caixas[i], caixas[j]];
+        if (Math.min(m.right, n.right) - Math.max(m.left, n.left) > 1 && Math.min(m.bottom, n.bottom) - Math.max(m.top, n.top) > 1) r.push(`sobreposição: "${linha.textContent.slice(0, 60)}"`);
+      }
     }
     const lapis = document.createElement('canvas').getContext('2d');
     for (const el of area.querySelectorAll('select')) {

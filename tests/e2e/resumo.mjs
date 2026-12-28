@@ -1,6 +1,6 @@
 // Tela inicial e gráficos com um cenário de vários meses montado direto no emulador.
 import assert from 'node:assert/strict';
-import { ate, casalPronto, conferirTela, gravarDoc, ir, lancar, ler, semErrosNoConsole, teste } from './apoio.mjs';
+import { ate, casalPronto, conferirTela, fechou, folha, gravarDoc, ir, lancar, ler, semErrosNoConsole, teste } from './apoio.mjs';
 import { hoje, mesDe, somarDias, somarMeses, dataNoMes, diaDe } from '../../js/dominio/datas.js';
 
 let a; let b;
@@ -70,6 +70,47 @@ teste('gráficos dos últimos seis meses', async () => {
   await a.getByRole('heading', { name: 'Lançamentos' }).waitFor();
   await ate(async () => await a.locator('main .item').count() === 1, 'lançamentos da categoria no mês escolhido');
   await conferirTela(a, '04-categoria-do-mes-360');
+});
+
+teste('todas as telas em 360x800 e 412x915, com nomes longos e valores altos', async () => {
+  await gravarDoc('contas/longa', {
+    nome: T('Conta conjunta para reserva de emergência'), tipo: T('digital'), espaco: T('casa'), cor: T('#d3ab4f'), arquivada: { booleanValue: false },
+    saldo: N(1234567890), saldoInicial: N(1234567890), ordem: N(9),
+  }, []);
+  await gravarDoc('cartoes/longo', {
+    nome: T('Cartão internacional com nome bem comprido'), espaco: T('loja'), limite: N(1234567890), cor: T('#a98be0'), arquivada: { booleanValue: false }, ordem: N(2),
+    fechamento: N(31), vencimento: N(8),
+  }, []);
+  await gravarDoc('fixos/longo', {
+    nome: T('Plano de saúde familiar com coparticipação'), tipo: T('despesa'), espaco: T('loja'), categoriaId: T('loja_despesa_12'), contaId: NULO, cartaoId: T('longo'), cartaoDesde: T(mes),
+    dia: N(31), inicio: T(mes), fim: NULO, classe: T('cortavel'), parcelas: NULO, meses: { mapValue: { fields: {} } },
+    valores: { arrayValue: { values: [{ mapValue: { fields: { desde: T(mes), valor: N(123456789) } } }] } },
+  }, []);
+  const conta = (await ler('contas')).find((c) => c.nome === 'Caixa Loja').id;
+  await lanc('longo', { tipo: T('receita'), espaco: T('loja'), categoriaId: T('loja_receita_1'), valor: N(987654321), data: T(h), mes: T(mes), contaId: T(conta), obs: T('Pagamento-de-cliente-com-referência-enorme-sem-espaços-1234567890') });
+  await b.getByRole('button', { name: 'Tudo', exact: true }).click();
+  const rotas = ['inicio', 'lancamentos', 'cartoes', `fatura/longo/${somarMeses(mes, 1)}`, 'fixos', 'simulador', 'graficos', 'contas', 'categorias', 'ajustes'];
+  await Promise.all([[a, '360'], [b, '412']].map(async ([p, largura]) => {
+    await ir(p, 'contas');
+    await p.getByText('Conta conjunta').waitFor();
+    for (const [i, rota] of rotas.entries()) {
+      await ir(p, rota);
+      await p.locator('main > *').first().waitFor();
+      if (rota === 'graficos') await p.locator('.colunas').waitFor();
+      await p.waitForTimeout(150);
+      await conferirTela(p, `tela-${String(i).padStart(2, '0')}-${rota.split('/')[0]}-${largura}`);
+    }
+    for (const [nome, abrir] of [['conta', () => ir(p, 'contas').then(() => p.locator('.item', { hasText: 'Conta conjunta' }).click())],
+      ['fixo', () => ir(p, 'fixos').then(() => p.locator('.item', { hasText: 'Plano de saúde' }).click())],
+      ['lancamento', () => ir(p, 'lancamentos').then(() => p.locator('.item', { hasText: 'Pagamento-de-cliente' }).click())],
+      ['novo', () => p.locator('.botao-novo').click()]]) {
+      await abrir();
+      await folha(p).waitFor();
+      await conferirTela(p, `painel-${nome}-${largura}`);
+      await p.keyboard.press('Escape');
+      await fechou(p);
+    }
+  }));
 });
 
 teste('console sem erros inesperados', semErrosNoConsole);

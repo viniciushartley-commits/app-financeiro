@@ -21,7 +21,7 @@ Endereço: https://viniciushartley-commits.github.io/app-financeiro/
 | Todos os cartões | Toque em "Total das faturas" (aba Cartões) ou na soma das "Faturas atuais" (Início). Mostra o total por mês de vencimento e os próximos 12 meses. |
 | Débitos de outras pessoas | Em Cartões e no Início. Quem deve, o que já está na fatura, o que cai nas próximas e o botão Recebi. |
 | Fixos | Contas do mês, pagar, mudar valor, dispensar, encerrar e simular cortes. |
-| Olho (ícone no topo) | Oculta ou mostra os valores em todas as telas. Vale só para aquele aparelho e continua como ficou ao reabrir o app. Nos formulários em que se digita um valor, ele aparece. |
+| Olho (ao lado do saldo no Início, no topo nas outras telas) | Oculta ou mostra os valores em todas as telas. Vale só para aquele aparelho e continua como ficou ao reabrir o app. Nos formulários em que se digita um valor, ele aparece. |
 | Ajustes (ícone no topo) | Contas, categorias, backup, CSV, recalcular saldos, versão e sair. |
 
 Nos campos de valor, digite só os números: `2590` vira R$ 25,90.

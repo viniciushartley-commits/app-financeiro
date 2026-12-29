@@ -2,16 +2,16 @@
 // geradas por "npm run versao": qualquer mudança em um arquivo muda este script,
 // e é isso que faz o navegador perceber que há versão nova.
 /* gerado */
-const VERSAO = 'd80e1048';
+const VERSAO = '0f5432dd';
 const ARQUIVOS = {
   "index.html": "6ePMxZg3Aj9NRIv6Ejhkv47P9iWEv6QCyTdK35duF7M=",
   "manifest.webmanifest": "6nTU4vJZXY1FnOHBR5fNzbq3UyaDYhMsWd60XHNe8mY=",
-  "css/app.css": "ArGFLaV3xVKPRFIvWt4tbmnlAGLPzoFOO16OWDOAQsc=",
+  "css/app.css": "aaZCc8yrpKl+ULazS2/7bp1XXI6NaDPC6g0qYZThtNs=",
   "icons/icone-192.png": "oBTjIOW5tLWI8lADLPfp4k/SgKBUverdUOHNWX5WM/U=",
   "icons/icone-512.png": "/kg9+jMxkXxYXTf0QQ5h7AXw0vyaFcogVX56I+4lPFE=",
   "icons/icone.svg": "/rMrvdId/+LLseRynu1IQOEAzi7dosQlEFrA2hX2jbI=",
   "icons/mascara-512.png": "F6zTFvDuQ3WnKOnF3musZRaISuwxkKWxkX5YQylHRwo=",
-  "js/app.js": "xUMNqsv4UtwLSxChn9lCg2SQkK9kxs/6w22JMz3t2xc=",
+  "js/app.js": "p9teV4nn+puoFQUvH4Q8kYGOzlF4XavFYcXztkR8s7o=",
   "js/backup.js": "5M5N+Y+nEHSxKyyJBgCtbjHmQvb7QXPTgFuk8zHcQnQ=",
   "js/config.js": "AMYij3ZgvAGHaHpde+z/pM0cUl74uJZRjVKQXWSKUk0=",
   "js/dados.js": "sZk0w9lv9RJvcgDlRWd+1VlHRQ2CvqmBtCerIemNJDU=",
@@ -38,12 +38,12 @@ const ARQUIVOS = {
   "js/telas/form-lancamento.js": "nYJvQiun0luT63ODydONXN49HcGv/krarI2rEXjKVlE=",
   "js/telas/form-partes.js": "e1UQrNV170I8ZEPotEI+wPl6lI1Kc7pynOVz9PMS9e4=",
   "js/telas/graficos.js": "qCAdCJ2EzSTlWR5L3Mn3VnFXUMRd/LcLN6jTpcNE2Gg=",
-  "js/telas/inicio.js": "UaRzS1Ux5zBlP8mHTyTB+uYsW+lHNnf5aI6O2iR+Jv4=",
+  "js/telas/inicio.js": "piWSoJ8EhauOhsapQCXgijfO6/2lRX+t57SHgj6SoLE=",
   "js/telas/lancamentos.js": "txtY12o0eMEVEqy71+YBpoewhwcw6F9uHTSu54q2OhU=",
   "js/telas/pessoas.js": "D4ChB+FtnbGY/d51MdNT0JS65Lxv7n6HpAD6IEoqhM0=",
   "js/telas/simulador.js": "EpkhJByoDTLDB7Y4o3n+y4ZJy4mSykCb2WhNQbN6oxs=",
   "js/telas/todos-cartoes.js": "KpfV4Gg0wwqwbmxKjeAqVWut7vRvtM0FYm8QPClJ34s=",
-  "js/ui/componentes.js": "nQBuCNliMGSRrJeugi0gOBhUpt9y66PF1l+GTdIeLMc=",
+  "js/ui/componentes.js": "SYqU3lbYGKGRu5l5LDyCATFgFhRgoMgEr66B8sbDdxE=",
   "js/ui/dom.js": "I8beONEhIpJwVkrJ7fEYDbHrNsFuR0Ui2Cs11JgI+qA=",
   "js/ui/graficos.js": "XzIx7FDCsV/W4i3HkrjmkNfd/2TJwqysBJB7AJJmZGI=",
   "vendor/firebase.js": "t48TjdNvSkzxwW8VX4YEAjv2XN+0aDIGSITlMEcx7dk="

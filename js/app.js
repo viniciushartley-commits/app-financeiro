@@ -1,5 +1,5 @@
 import { h, trocar, icone } from './ui/dom.js';
-import { avisar, escolha } from './ui/componentes.js';
+import { avisar, botaoOlho, escolha } from './ui/componentes.js';
 import { auth, onAuthStateChanged } from './firebase.js';
 import { estado, achar, emitir, gravarLocal, iniciarOuvintes, observar, pararOuvintes, pronto } from './estado.js';
 import { criarCategoriasIniciais, definirErroTardio, lancarFixosDoCartao, traduzirErro } from './dados.js';
@@ -34,17 +34,7 @@ function montarMoldura() {
   const titulo = h('h1', {});
   const rede = h('span', { class: 'rede', hidden: true, role: 'status' });
   const voltar = h('a', { class: 'botao-icone', 'aria-label': 'Voltar', hidden: true }, icone('voltar'));
-  const olho = h('button', { type: 'button', class: 'botao-icone', onclick: () => {
-    estado.ocultar = !estado.ocultar;
-    gravarLocal('ocultar', estado.ocultar);
-    pintarOlho();
-    emitir();
-  } });
-  const pintarOlho = () => {
-    olho.setAttribute('aria-label', estado.ocultar ? 'Mostrar valores' : 'Ocultar valores');
-    trocar(olho, icone(estado.ocultar ? 'olho-fechado' : 'olho'));
-  };
-  pintarOlho();
+  const olho = botaoOlho();
   const espacos = escolha([{ valor: 'casa', rotulo: 'Casa' }, { valor: 'loja', rotulo: 'Loja' }, { valor: 'tudo', rotulo: 'Tudo' }], estado.espaco,
     (v) => { estado.espaco = v; gravarLocal('espaco', v); emitir(); }, { rotulo: 'Espaço' });
   const conteudo = h('main', {});
@@ -55,7 +45,7 @@ function montarMoldura() {
     h('header', { class: 'topo' }, h('div', { class: 'topo-linha' }, voltar, titulo, rede, olho,
       h('a', { class: 'botao-icone', href: '#/ajustes', 'aria-label': 'Ajustes' }, icone('ajustes'))), espacos),
     conteudo, h('nav', { class: 'barra', 'aria-label': 'Principal' }, links));
-  partes = { titulo, rede, voltar, espacos, conteudo, links };
+  partes = { titulo, rede, olho, voltar, espacos, conteudo, links };
 }
 
 function abrirRota() {
@@ -72,6 +62,8 @@ function abrirRota() {
   partes.voltar.hidden = !tela.voltar;
   if (tela.voltar) partes.voltar.href = tela.voltar;
   partes.espacos.hidden = !tela.espaco;
+  partes.olho.pintar();
+  partes.olho.hidden = tela === inicio; // no Início ele fica ao lado do saldo
   const ativo = tela.barra || (ROTAS[nome] ? nome : 'inicio');
   BARRA.forEach((b, i) => { if (b) partes.links[i].toggleAttribute('aria-current', b[0] === ativo); });
   scrollTo(0, 0);

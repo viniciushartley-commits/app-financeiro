@@ -2,7 +2,7 @@ import { h, trocar, icone } from './dom.js';
 import { formatar, lerDigitos } from '../dominio/dinheiro.js';
 import { nomeMes, somarMeses } from '../dominio/datas.js';
 import { traduzirErro } from '../dados.js';
-import { estado } from '../estado.js';
+import { emitir, estado, gravarLocal } from '../estado.js';
 
 let areaAvisos;
 /** Mensagem curta no rodapé. tipo: 'ok' | 'erro' */
@@ -163,6 +163,22 @@ export function vazio(titulo, texto, rotuloBotao, acao) {
 export const exibir = (v) => (estado.ocultar ? 'R$\u00a0••••' : formatar(v));
 // Com os valores ocultos, o vermelho de saldo negativo também some.
 export const dinheiro = (v, classe = '') => h('span', { class: `valor ${estado.ocultar && classe === 'negativo' ? '' : classe}` }, exibir(v));
+
+/** Olho que oculta ou mostra os valores em todas as telas deste aparelho. */
+export function botaoOlho() {
+  const el = h('button', { type: 'button', class: 'botao-icone', onclick: () => {
+    estado.ocultar = !estado.ocultar;
+    gravarLocal('ocultar', estado.ocultar);
+    el.pintar();
+    emitir();
+  } });
+  el.pintar = () => {
+    el.setAttribute('aria-label', estado.ocultar ? 'Mostrar valores' : 'Ocultar valores');
+    trocar(el, icone(estado.ocultar ? 'olho-fechado' : 'olho'));
+  };
+  el.pintar();
+  return el;
+}
 
 export function cartaoTela(titulo, acao, ...filhos) {
   return h('section', { class: 'bloco' },

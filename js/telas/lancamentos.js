@@ -1,6 +1,6 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, cartaoTela, confirmar, dinheiro, exibir, executar, navegadorMes, perguntar, seletor, vazio,
+  abrirFolha, avisar, cartaoTela, comOlho, confirmar, dinheiro, exibir, executar, navegadorMes, perguntar, seletor, vazio,
 } from '../ui/componentes.js';
 import {
   estado, achar, doEspaco, lancamentosDoMes, nomePessoa, NOME_ESPACO, ouvirMes, paraObjeto,
@@ -198,9 +198,9 @@ export default {
       trocar(resultado,
         f.ano && h('div', { class: 'recado' }, h('span', {}, `Mostrando de ${mesCurto(somarMeses(f.ano.ate, -11))} a ${mesCurto(f.ano.ate)}, como estava na hora da busca. `,
           h('button', { type: 'button', class: 'ligacao', onclick: () => { f.ano = null; atualizar(); } }, 'Voltar ao mês'))),
-        lista.length > 0 && cartaoTela(null, null, h('div', { class: 'dupla' },
+        lista.length > 0 && cartaoTela(null, null, comOlho(h('div', { class: 'dupla' },
           h('div', {}, h('small', {}, 'Receitas'), dinheiro(t.receita, 'entra')),
-          h('div', {}, h('small', {}, 'Despesas'), dinheiro(t.despesa, 'sai')))),
+          h('div', {}, h('small', {}, 'Despesas'), dinheiro(t.despesa, 'sai'))))),
         lista.length ? cartaoTela(null, null, porDia(lista))
           : filtrando ? vazio('Nada encontrado', 'Nenhum lançamento combina com a busca e os filtros.')
             : vazio('Nenhum lançamento neste mês', 'Registre um gasto, uma receita ou uma transferência.', 'Novo lançamento', () => abrirLancamento()),

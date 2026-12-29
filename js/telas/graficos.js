@@ -1,5 +1,5 @@
 import { h, trocar } from '../ui/dom.js';
-import { avisar, cartaoTela, dinheiro, exibir, vazio } from '../ui/componentes.js';
+import { avisar, botaoOlho, cartaoTela, dinheiro, exibir, vazio } from '../ui/componentes.js';
 import { barrasCategoria, colunasMeses } from '../ui/graficos.js';
 import { estado, achar, NOME_ESPACO, paraObjeto } from '../estado.js';
 import { traduzirErro } from '../dados.js';
@@ -54,7 +54,7 @@ export default {
       trocar(el,
         cartaoTela('Últimos seis meses', null, colunasMeses(dados, escolhido, (m) => { escolhido = m; atualizar(); }),
           h('small', {}, 'Toque em um mês para ver os detalhes.')),
-        cartaoTela(nomeMes(escolhido).replace(/^./, (x) => x.toUpperCase()), null,
+        cartaoTela(nomeMes(escolhido).replace(/^./, (x) => x.toUpperCase()), botaoOlho(),
           h('div', { class: 'dupla' }, h('div', {}, h('small', {}, 'Receitas'), dinheiro(d.receita, 'entra')), h('div', {}, h('small', {}, 'Despesas'), dinheiro(d.despesa, 'sai'))),
           h('div', { class: 'conta-linha total' }, h('span', {}, 'Diferença'), dinheiro(resultado, resultado < 0 ? 'negativo' : ''))),
         cartaoTela('Gastos por categoria', null, itens.length ? barrasCategoria(itens) : h('p', { class: 'texto-suave' }, 'Nenhum gasto neste mês.')),

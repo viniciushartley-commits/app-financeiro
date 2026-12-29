@@ -62,8 +62,6 @@ function abrirRota() {
   partes.voltar.hidden = !tela.voltar;
   if (tela.voltar) partes.voltar.href = tela.voltar;
   partes.espacos.hidden = !tela.espaco;
-  partes.olho.pintar();
-  partes.olho.hidden = tela === inicio; // no Início ele fica ao lado do saldo
   const ativo = tela.barra || (ROTAS[nome] ? nome : 'inicio');
   BARRA.forEach((b, i) => { if (b) partes.links[i].toggleAttribute('aria-current', b[0] === ativo); });
   scrollTo(0, 0);
@@ -121,6 +119,7 @@ function decidir() {
   } else atualizarTela?.();
 
   if (modo === 'app') {
+    partes.olho.pintar();
     pintarRede();
     if (estado.servidor.has('config') && !estado.config.length && !semeando && navigator.onLine) {
       semeando = true;

@@ -1,5 +1,5 @@
 import { h, trocar, icone } from '../ui/dom.js';
-import { botaoOlho, cartaoTela, dinheiro, exibir, ligacao, vazio } from '../ui/componentes.js';
+import { cartaoTela, comOlho, dinheiro, exibir, ligacao, vazio } from '../ui/componentes.js';
 import { barrasCategoria } from '../ui/graficos.js';
 import { estado, achar, cartoesAtivos, contasAtivas, lancamentosDoMes } from '../estado.js';
 import { dataCurta, dataFalada, mesDe, nomeMes } from '../dominio/datas.js';
@@ -65,7 +65,7 @@ export default {
       const linha = (rotulo, v, classe) => h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, rotulo), dinheiro(v, classe));
       trocar(el,
         cartaoTela(null, null, h('div', { class: 'bloco-topo' }, h('small', {}, 'Saldo total'), ligacao('Ver contas', '#/contas')),
-          h('div', { class: 'saldo-olho' }, h('div', { class: 'destaque' }, dinheiro(total, total < 0 ? 'negativo' : '')), botaoOlho()),
+          comOlho(h('div', { class: 'destaque' }, dinheiro(total, total < 0 ? 'negativo' : ''))),
           notaCompartilhada(contas),
           contas.length ? h('div', { class: 'itens' }, contas.map((c) => linhaConta(c)))
             : h('p', { class: 'texto-suave' }, 'Nenhuma conta deste espaço. Se você usa a mesma conta para a Casa e a Loja, abra "Ver contas" e marque a conta como "Casa e Loja".')),

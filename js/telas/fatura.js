@@ -1,6 +1,6 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, dinheiro, executar, vazio,
+  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, comOlho, dinheiro, executar, vazio,
 } from '../ui/componentes.js';
 import { estado, achar, gravarLocal, lerLocal, ouvirFatura } from '../estado.js';
 import { Aviso, novoId, pagarFatura } from '../dados.js';
@@ -73,7 +73,7 @@ export default {
       trocar(el,
         h('div', { class: 'nav-mes' }, seta(-1, 'Fatura anterior', 'voltar'), h('strong', {}, nomeMes(mes)), seta(1, 'Próxima fatura', 'avancar')),
         cartaoTela(falta < 0 ? 'Crédito na fatura' : f?.pago ? 'Falta pagar' : 'Total da fatura', etiquetaFatura(c, mes),
-          h('div', { class: 'destaque' }, dinheiro(Math.abs(falta), falta < 0 ? 'entra' : '')),
+          comOlho(h('div', { class: 'destaque' }, dinheiro(Math.abs(falta), falta < 0 ? 'entra' : ''))),
           h('small', {}, `Compras de ${dataCurta(p.abre)} até a véspera de ${dataCurta(p.fecha)}. Vence em ${dataCompleta(p.vence)}.`),
           f?.pago > 0 && [
             h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, 'Total das compras'), dinheiro(f.total)),

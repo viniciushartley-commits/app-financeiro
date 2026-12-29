@@ -1,5 +1,5 @@
 import { h, trocar } from '../ui/dom.js';
-import { campo, campoDinheiro, cartaoTela, chave, dinheiro, exibir, vazio } from '../ui/componentes.js';
+import { botaoOlho, campo, campoDinheiro, cartaoTela, chave, dinheiro, exibir, vazio } from '../ui/componentes.js';
 import { estado, doEspaco, NOME_ESPACO } from '../estado.js';
 import { mesCurto, mesDe } from '../dominio/datas.js';
 import { ocorreEm, simular, valorEm } from '../dominio/fixos.js';
@@ -22,7 +22,7 @@ export default {
       const mes = mesDe(estado.hoje);
       const r = simular(estado.fixos.filter((f) => doEspaco(f)), mes, cortados, outros.centavos);
       const cor = (v) => (v < 0 ? 'negativo' : '');
-      trocar(resultado, cartaoTela('Quanto sobraria', null,
+      trocar(resultado, cartaoTela('Quanto sobraria', botaoOlho(),
         h('div', { class: 'dupla' },
           h('div', {}, h('small', {}, `Por mês (${mesCurto(mes)})`), h('span', { class: 'destaque-menor' }, dinheiro(r.mesComCortes, cor(r.mesComCortes))), h('small', {}, 'hoje ', dinheiro(r.mesAtual))),
           h('div', {}, h('small', {}, 'Por ano (12 meses)'), h('span', { class: 'destaque-menor' }, dinheiro(r.anoComCortes, cor(r.anoComCortes))), h('small', {}, 'hoje ', dinheiro(r.anoAtual)))),

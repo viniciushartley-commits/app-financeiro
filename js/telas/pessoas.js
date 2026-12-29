@@ -1,7 +1,7 @@
 // O que outras pessoas devem: a parte delas em compras do cartão, em fixos e em gastos da conta.
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campoDinheiro, cartaoTela, dinheiro, executar, exibir, vazio,
+  abrirFolha, avisar, campoDinheiro, cartaoTela, comOlho, dinheiro, executar, exibir, vazio,
 } from '../ui/componentes.js';
 import { estado, achar, gravarLocal, lerLocal } from '../estado.js';
 import { Aviso, registrarRecebimento } from '../dados.js';
@@ -99,7 +99,7 @@ export default {
       }
       const soma = (campo) => lista.reduce((s, p) => s + p[campo], 0);
       trocar(el,
-        cartaoTela('Total a receber agora', null, h('div', { class: 'destaque' }, dinheiro(soma('agora'))),
+        cartaoTela('Total a receber agora', null, comOlho(h('div', { class: 'destaque' }, dinheiro(soma('agora')))),
           soma('depois') > 0 && h('div', { class: 'conta-linha' }, h('span', { class: 'texto-suave' }, 'Nas próximas faturas'), dinheiro(soma('depois'))),
           h('small', {}, 'Está na sua fatura, mas não conta como gasto seu.')),
         lista.map(blocoPessoa));

@@ -1,7 +1,7 @@
 // Soma das faturas de todos os cartões por mês de vencimento. Usa só os totais que
 // o app já escuta (coleção "faturas"), sem nenhuma leitura a mais.
 import { h, trocar, icone } from '../ui/dom.js';
-import { cartaoTela, dinheiro, exibir, vazio } from '../ui/componentes.js';
+import { cartaoTela, comOlho, dinheiro, exibir, vazio } from '../ui/componentes.js';
 import { dataCompleta, mesValido, nomeMes, somarMeses } from '../dominio/datas.js';
 import { faturasDoMes, mesDaProximaFatura } from '../dominio/resumo.js';
 import { dadosFaturas, etiquetaFatura, formularioCartao, linhaPrevisto, linkFatura } from './cartoes.js';
@@ -42,7 +42,7 @@ export default {
       trocar(el,
         h('div', { class: 'nav-mes' }, seta(-1, 'Mês anterior', 'voltar'), h('strong', {}, nomeMes(mes)), seta(1, 'Próximo mês', 'avancar')),
         cartaoTela('Total do mês', null,
-          h('div', { class: 'destaque' }, dinheiro(r.total)),
+          comOlho(h('div', { class: 'destaque' }, dinheiro(r.total))),
           linha('Já pago', r.pago, r.pago > 0 ? 'entra' : ''),
           linha('Falta pagar', r.falta),
           r.credito > 0 && linha('Crédito no cartão', r.credito, 'entra'),

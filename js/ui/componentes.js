@@ -164,9 +164,9 @@ export const exibir = (v) => (estado.ocultar ? 'R$\u00a0••••' : formatar
 // Com os valores ocultos, o vermelho de saldo negativo também some.
 export const dinheiro = (v, classe = '') => h('span', { class: `valor ${estado.ocultar && classe === 'negativo' ? '' : classe}` }, exibir(v));
 
-/** Olho que oculta ou mostra os valores em todas as telas deste aparelho. */
+/** Olho que oculta ou mostra os valores em todas as telas deste aparelho. O do topo some quando a tela tem o seu. */
 export function botaoOlho() {
-  const el = h('button', { type: 'button', class: 'botao-icone', onclick: () => {
+  const el = h('button', { type: 'button', class: 'botao-icone olho', onclick: () => {
     estado.ocultar = !estado.ocultar;
     gravarLocal('ocultar', estado.ocultar);
     el.pintar();
@@ -179,6 +179,9 @@ export function botaoOlho() {
   el.pintar();
   return el;
 }
+
+/** Valor principal da tela com o olho ao lado. */
+export const comOlho = (...valor) => h('div', { class: 'com-olho' }, valor, botaoOlho());
 
 export function cartaoTela(titulo, acao, ...filhos) {
   return h('section', { class: 'bloco' },

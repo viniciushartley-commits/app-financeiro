@@ -1,6 +1,6 @@
 import { h, trocar } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, CORES, dinheiro, escolha, escolhaCor, executar, exibir, seletor, vazio,
+  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, comOlho, confirmar, CORES, dinheiro, escolha, escolhaCor, executar, exibir, seletor, vazio,
 } from '../ui/componentes.js';
 import { estado, contasAtivas, NOME_ESPACO } from '../estado.js';
 import { Aviso, ajustarSaldo, excluirSemHistorico, salvar, salvarConta } from '../dados.js';
@@ -116,7 +116,7 @@ export default {
       const nova = h('button', { type: 'button', class: 'botao primario', onclick: () => formularioConta() }, 'Nova conta');
       trocar(el,
         contas.length ? [
-          cartaoTela(null, null, h('div', {}, h('small', {}, 'Saldo total'), h('div', { class: 'destaque' }, dinheiro(saldoTotal(contas), sinal(saldoTotal(contas))))), notaCompartilhada(contas)),
+          cartaoTela(null, null, h('div', {}, h('small', {}, 'Saldo total'), comOlho(h('div', { class: 'destaque' }, dinheiro(saldoTotal(contas), sinal(saldoTotal(contas)))))), notaCompartilhada(contas)),
           cartaoTela('Contas', null, h('div', { class: 'itens' }, contas.map((c) => linhaConta(c)))), nova,
         ] : vazio('Nenhuma conta por aqui', 'Cadastre onde o dinheiro fica: banco, poupança, carteira ou dinheiro.', 'Criar conta', () => formularioConta()),
         outras.length > 0 && cartaoTela('Do outro espaço', null,

@@ -1,6 +1,6 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, CORES, dinheiro, exibir, escolhaCor, executar, seletor, vazio,
+  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, comOlho, confirmar, CORES, dinheiro, exibir, escolhaCor, executar, seletor, vazio,
 } from '../ui/componentes.js';
 import { estado, achar, cartoesAtivos, doEspaco, NOME_ESPACO } from '../estado.js';
 import { Aviso, excluirSemHistorico, salvar } from '../dados.js';
@@ -125,9 +125,10 @@ export const linhaPrevisto = (valor) => valor > 0 && h('div', { class: 'conta-li
 function blocoTotal() {
   const dados = dadosFaturas();
   const r = faturasDoMes({ ...dados, mes: mesDaProximaFatura(dados) });
-  return h('a', { class: 'bloco tocavel', href: '#/todos-cartoes' },
-    h('div', { class: 'bloco-topo' }, h('h2', {}, 'Total das faturas'), icone('avancar')),
-    h('div', { class: 'destaque' }, dinheiro(r.aPagar)),
+  // O link do título cobre o bloco inteiro; o olho fica por cima dele.
+  return h('div', { class: 'bloco tocavel' },
+    h('div', { class: 'bloco-topo' }, h('h2', {}, h('a', { class: 'cobre', href: '#/todos-cartoes' }, 'Total das faturas')), icone('avancar')),
+    comOlho(h('div', { class: 'destaque' }, dinheiro(r.aPagar))),
     h('small', {}, `Falta pagar · vencimento em ${mesCurto(r.mes)}`),
     avisoAtraso(r.atrasado),
     linhaPrevisto(r.previsto));

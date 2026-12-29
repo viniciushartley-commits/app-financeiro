@@ -1,6 +1,6 @@
 import { h, trocar, icone } from '../ui/dom.js';
 import {
-  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, confirmar, dinheiro, exibir, escolha, executar, navegadorMes, seletor, vazio,
+  abrirFolha, avisar, campo, campoDinheiro, cartaoTela, comOlho, confirmar, dinheiro, exibir, escolha, executar, navegadorMes, seletor, vazio,
 } from '../ui/componentes.js';
 import { estado, achar, doEspaco, lerLocal, NOME_ESPACO } from '../estado.js';
 import {
@@ -257,9 +257,9 @@ export default {
       const encerrados = todos.filter((f) => f.fim && f.fim < atual);
       trocar(el,
         navegadorMes(mes, (m) => { mesVisto = m; atualizar(); }),
-        cartaoTela(null, null, h('div', { class: 'dupla' },
+        cartaoTela(null, null, comOlho(h('div', { class: 'dupla' },
           h('div', {}, h('small', {}, 'Receitas fixas'), dinheiro(t.receita, 'entra')),
-          h('div', {}, h('small', {}, 'Gastos fixos'), dinheiro(t.despesa, 'sai'))),
+          h('div', {}, h('small', {}, 'Gastos fixos'), dinheiro(t.despesa, 'sai')))),
         faltam > 0 && h('small', {}, `Ainda faltam ${exibir(faltam)} em gastos deste mês.`),
         h('a', { class: 'botao', href: '#/simulador' }, icone('tesoura'), 'Simular cortes')),
         antigos.length > 0 && cartaoTela('Atrasados de outros meses', null, h('div', { class: 'itens' }, antigos.map((o) => linhaFixo(o.fixo, o.mes, true)))),
